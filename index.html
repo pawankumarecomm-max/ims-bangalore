@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BGSG Bangalore IMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact business software. IDEA: an ERP workspace – sidebar modules, white working cards.
+   PICTURE: KPI strip + live charts on the dashboard; dense, readable registers elsewhere.
+   COLOUR: deep forest sidebar, white cards on cool grey, green = in/profit, red = out/loss, amber = attention.
+   TYPE: Inter throughout, tabular numbers. LAYOUT: fixed sidebar, sticky top bar, content max 1600px. */
+:root{color-scheme:light;--side:#0b3a30;--side2:#12493d;--pri:#0f5c4c;--pri2:#0c4c3f;--pril:#e7f2ef;
+--bg:#f3f5f4;--bg2:#f6f8f7;--card:#fff;--ink:#14211d;--mut:#66756f;--line:#e2e8e5;--line2:#eef2f0;
+--in:#0f8a5f;--out:#cf3f35;--amber:#b7791f;--blue:#2f6fb0;--g:#0f5c4c;--g2:#1f7a64;--coral:#cf3f35;--lime:#cfe9df;
+--sh:0 1px 2px rgba(16,40,32,.06),0 1px 3px rgba(16,40,32,.05)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#cfe3dc;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.logo{width:36px;height:36px;border-radius:9px;background:#e9f5f0;color:var(--side);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.brand b{display:block;color:#fff;font-size:15px;font-weight:650}.brand small{color:#8fb3a8;font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+nav .grp{font-size:11px;color:#7ea398;padding:12px 10px 4px;font-weight:600}
+nav a{display:flex;align-items:center;gap:10px;color:#cfe3dc;text-decoration:none;padding:9px 10px;border-radius:8px;font-weight:500;font-size:13.5px}
+nav a svg{width:17px;height:17px;flex:none;opacity:.8}
+nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+nav a.on{background:#fff;color:var(--side)}nav a.on svg{opacity:1}
+.sync{display:flex;align-items:center;gap:9px;font-size:12.5px;background:var(--side2);padding:10px 12px;border-radius:10px;cursor:pointer;border:0;color:#dbeae5;text-align:left;margin-top:10px;width:100%}
+.sync small{display:block;color:#8fb3a8;font-size:11px}
+.dot{width:9px;height:9px;border-radius:50%;background:#8a9a95;flex:none}.dot.ok{background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.2)}.dot.pend{background:#f6c344}.dot.err{background:#ff6b5e}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 28px;min-height:60px}
+.crumb{color:var(--mut);font-size:13px}.crumb b{color:var(--ink);font-weight:600}
+.topbar .sp{flex:1}.today{color:var(--mut);font-size:13px;white-space:nowrap}
+main{padding:24px 28px 60px;max-width:1600px;width:100%}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar h2{font-size:21px;margin-right:auto;font-weight:650}
+#view>.bar:first-child{margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;padding:0 14px;border-radius:8px;cursor:pointer;height:38px;font-weight:550;font-size:13.5px;color:var(--ink);text-decoration:none;white-space:nowrap;box-shadow:var(--sh);transition:background .15s,border-color .15s}
+.btn:hover{background:var(--bg2);border-color:#cfd8d4}
+.btn.p{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.p:hover{background:var(--pri2)}
+.btn.d{color:var(--out)}.btn.s{height:30px;padding:0 10px;font-size:12.5px;box-shadow:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #6cc3a6;outline-offset:1px}
+input,select,textarea{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 11px;height:38px;font-size:14px}
+textarea{padding:8px 11px;height:auto}
+input[type=checkbox]{height:auto}
+#srch{min-width:240px;padding-left:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2366756f' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+#view>.kpis:nth-child(2):has(.kpi:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1350px){#view>.kpis:nth-child(2):has(.kpi:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#view>.kpis:nth-child(2):has(.kpi:nth-child(6)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--sh)}
+.kpi span{color:var(--mut);font-size:12.5px;font-weight:500;display:block}
+.kpi b{display:block;font-size:clamp(19px,1.9vw,25px);font-weight:700;letter-spacing:-.02em;white-space:nowrap;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:4px}
+.kpi.hl{background:var(--pri);border-color:var(--pri);color:#fff}.kpi.hl span,.kpi.hl em{color:#bfe0d5}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--bg2);z-index:1}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:#f7faf9}tr.click{cursor:pointer}
+tr.tot td{font-weight:700;background:var(--pril);border-top:1px solid #cfe1da;position:sticky;bottom:0}
+td:first-child{white-space:nowrap}
+#view>.scroll td{white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+#view>.scroll td .mut{overflow:hidden;text-overflow:ellipsis}
+#view>.scroll,.panel>.scroll{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);max-height:calc(100vh - 260px);overflow:auto}
+.panel>.scroll{box-shadow:none;max-height:520px}
+#view>.scroll{margin-bottom:12px}
+.neg{color:var(--out);font-weight:600}.pos{color:var(--in)}.mut{color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#eef2f0;color:#4a5a55}
+.chip.in{background:#e3f4ec;color:var(--in)}.chip.out{background:#fbe9e7;color:var(--out)}.chip.w{background:#fbf1de;color:#93600f}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--sh)}
+.panel h3{font-size:15px;margin-bottom:12px;font-weight:650}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}.ph h3{margin:0;margin-right:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.hb{display:grid;grid-template-columns:minmax(90px,170px) 1fr 100px;gap:10px;align-items:center;font-size:12.5px;margin:7px 0}
+.hb>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--g2);min-width:2px}.hb i.neg{background:var(--out)}
+.hb .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prog{height:6px;background:#e9eeec;border-radius:4px;overflow:hidden;min-width:70px}.prog i{display:block;height:100%;background:var(--in);border-radius:4px}
+.ok-banner,.bad-banner{display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:10px;margin:0 0 12px;font-weight:550;font-size:13px}
+.ok-banner{background:#e3f4ec;color:#0b6b49}.bad-banner{background:#fbe9e7;color:#a8322a}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+.fig{position:relative;height:250px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr}}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px}
+ .brand{border:0;padding:0;margin:0}nav{flex-direction:row;overflow-x:auto;order:3;width:100%;flex:none}nav .grp{display:none}nav a{flex:none}
+ .sync{width:auto;margin:0 0 0 auto}.topbar{padding:10px 16px}.today,.crumb{display:none}main{padding:16px}.grid2{grid-template-columns:1fr}#srch{min-width:0;width:100%}}
+</style>
+<div class="app">
+<aside>
+ <div class="brand"><div class="logo">BG</div><div><b>Bangalore IMS</b><small>BGSG Solutions</small></div></div>
+ <nav id="nav"></nav>
+ <button class="sync" id="syncBtn" type="button"><span class="dot" id="sdot"></span><span><span id="stxt">Not connected</span><small>Google Sheet sync</small></span></button>
+</aside>
+<div>
+ <div class="topbar"><div class="crumb">BGSG Bangalore &nbsp;/&nbsp; <b id="crumb">Dashboard</b></div><div class="sp"></div><span class="today" id="today"></span><button class="btn" data-new="inward">+ Inward</button><button class="btn p" data-new="dispatch">+ Dispatch</button></div>
+ <main id="view"><p class="mut">Loading…</p></main>
+</div>
+</div>
+
+<style>
+.mask{position:fixed;inset:0;background:rgba(10,28,23,.45);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow:auto}
+.mask.on{display:flex}
+.dlg{background:#fff;border-radius:14px;width:min(1360px,100%);padding:0 0 4px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
+.dlg>h3{font-size:17px;margin:0;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.dlg>*:not(h3){margin-left:24px;margin-right:24px}
+.dlg>.fg{margin-top:18px}
+.dlg>.foot{margin:16px 0 0;padding:14px 24px;border-top:1px solid var(--line);background:var(--bg2)}
+.dlg>.scroll{border:1px solid var(--line);border-radius:10px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px;margin-bottom:14px}
+.fg label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);font-weight:550}
+.fg input,.fg select{width:100%}
+.lines th{position:static}.lines td{padding:5px 6px}.lines input,.lines select{width:100%;height:34px;padding:0 8px;font-size:13.5px}
+.lines td.n{font-weight:600}.lines .lQty,.lines .lRate,.lines .lPP,.lines .lLog,.lines .lUn{min-width:80px}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;align-items:center}
+.foot #ftot{margin-right:auto;font-weight:550;color:var(--ink)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14211d;color:#fff;padding:11px 18px;border-radius:10px;z-index:60;display:none;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:500}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+.cal div.d{min-height:116px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:7px;cursor:pointer;font-size:12px}
+.cal div.d:nth-child(7n){border-right:0}
+.cal div.d:hover{background:#f7faf9}.cal .hd{font-weight:600;color:var(--mut);text-align:center;padding:9px;border-bottom:1px solid var(--line);font-size:12px;background:var(--bg2)}
+.cal .x{background:#fafbfb}.cal .today .num{background:var(--pri);color:#fff;border-radius:6px;padding:1px 6px}
+.cal .num{font-weight:650;font-size:12.5px}
+.ev{display:block;border-radius:5px;padding:2px 6px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:500}
+.ev.in{background:#e3f4ec;color:#0b6b49}.ev.out{background:#fbe9e7;color:#a8322a}
+.ev.auto{border:1px dashed #6cc3a6;background:#fff;color:#0b6b49}.ev.done{text-decoration:line-through;opacity:.6}
+.act{color:var(--mut);font-size:11px;margin-top:5px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--sh)}
+.filters .sp{flex:1}.filters #srch{min-width:260px}
+.seg{display:inline-flex;background:#eef2f0;border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font-size:13px;font-weight:550;color:var(--mut);cursor:pointer;white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}th.sortable.on{color:var(--pri)}
+tr.grp td{background:#fff;cursor:pointer}tr.grp:hover td{background:#f4f9f7}tr.grp.open td{background:#f1f8f5;border-bottom-color:#dceae4}
+tr.sub td{background:#fbfcfc;font-size:13px;padding-top:7px;padding-bottom:7px}
+.cw{width:30px;padding-right:0!important}.caret{color:var(--mut);font-size:12px}
+td.act{white-space:nowrap;text-align:right;width:1%}td.act .btn{margin-left:4px}
+tr.miss td{color:var(--out)}tr.miss td.cur b{color:var(--out)}tr.miss td:first-child{box-shadow:inset 3px 0 0 var(--out)}
+.pinp{width:92px;height:30px;padding:0 8px;text-align:right;border:1px solid #f0b4ae;background:#fff7f6;color:var(--out);font-weight:600;font-size:13px}
+.pinp::placeholder{color:#e08a80;font-weight:500}
+td.cur{background:#f1f8f5}
+.chk{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.kbd{color:var(--mut);font-size:12px;margin-left:auto}
+.share{height:8px;background:#eef2f0;border-radius:4px;overflow:hidden}.share i{display:block;height:100%;background:var(--g2)}
+tr.lossrow td{background:#fff8f7}td.warn{color:#93600f;font-weight:600}
+tr.sel td{background:var(--pril)!important;font-weight:600}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1350px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.kbd{display:none}.filters #srch{min-width:0;width:100%}}
+pre{background:#0f1f1a;color:#cfe3dc;padding:14px;border-radius:10px;max-height:340px;overflow:auto;font-size:12px}
+ol{padding-left:20px}ol li{margin:4px 0}
+@media(max-width:600px){.cal div.d{min-height:70px;padding:4px}.ev{font-size:10px}table{font-size:12.5px}}
+</style>
+<div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="text/plain" id="gas">
+/** BGSG IMS – Google Sheets sync backend
+ *  Standalone project (opens the sheet by ID). Deploy > New deployment > Web app,
+ *  Execute as: Me, Who has access: Anyone. Copy the Web app URL into the software.
+ */
+const IMS_PREFIX = 'IMS_';
+const IMS_SHEET_ID = '1t1L0W-vwA2wt5oDWI3WMuyzwPbhQ5Wn-BHSlJDKJ9Kc';
+const IMS_TABS = ['Items','Inward','Dispatch','Orders','Plans','Settings'];
+
+function doGet(e) {
+  const a = (e && e.parameter && e.parameter.action) || 'all';
+  if (a === 'ping') return imsOut({ok:true, name:SpreadsheetApp.openById(IMS_SHEET_ID).getName()});
+  const ss = SpreadsheetApp.openById(IMS_SHEET_ID), data = {};
+  IMS_TABS.forEach(t => data[t] = imsReadTab(ss, t));
+  return imsOut({ok:true, data:data, at:new Date().toISOString()});
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.openById(IMS_SHEET_ID);
+    (body.ops || []).forEach(op => {
+      if (op.op === 'upsert') imsUpsert(ss, op.table, op.headers, op.rows);
+      else if (op.op === 'delete') imsDel(ss, op.table, op.ids);
+      else if (op.op === 'replace') imsReplaceAll(ss, op.table, op.headers, op.rows);
+    });
+    return imsOut({ok:true});
+  } catch (err) {
+    return imsOut({ok:false, error:String(err)});
+  } finally { lock.releaseLock(); }
+}
+
+function imsOut(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function imsTab(ss, t, headers) {
+  let s = ss.getSheetByName(IMS_PREFIX + t);
+  if (!s) s = ss.insertSheet(IMS_PREFIX + t);
+  if (headers && headers.length) {
+    const cur = s.getLastColumn() ? s.getRange(1,1,1,s.getLastColumn()).getValues()[0] : [];
+    const missing = headers.filter(h => cur.indexOf(h) < 0);
+    if (missing.length) {
+      s.getRange(1, cur.filter(String).length + 1, 1, missing.length).setValues([missing]);
+      s.setFrozenRows(1);
+      s.getRange(1,1,1,s.getLastColumn()).setFontWeight('bold').setBackground('#00463c').setFontColor('#ffffff');
+    }
+  }
+  return s;
+}
+
+function imsReadTab(ss, t) {
+  const s = ss.getSheetByName(IMS_PREFIX + t);
+  if (!s || s.getLastRow() < 2) return [];
+  const tz = ss.getSpreadsheetTimeZone();
+  const v = s.getDataRange().getValues(), h = v[0];
+  return v.slice(1).filter(r => r[0] !== '').map(r => {
+    const o = {};
+    h.forEach((k,i) => { const x = r[i]; o[k] = (x instanceof Date) ? Utilities.formatDate(x, tz, 'yyyy-MM-dd') : x; });
+    return o;
+  });
+}
+
+function imsUpsert(ss, t, headers, rows) {
+  const s = imsTab(ss, t, headers);
+  const h = s.getRange(1,1,1,s.getLastColumn()).getValues()[0];
+  const last = s.getLastRow();
+  const ids = last > 1 ? s.getRange(2,1,last-1,1).getValues().map(r => String(r[0])) : [];
+  const adds = [];
+  rows.forEach(o => {
+    const arr = h.map(k => imsCell(k, o[k]));
+    const i = ids.indexOf(String(o.ID));
+    if (i >= 0) s.getRange(i+2, 1, 1, h.length).setValues([arr]);
+    else { adds.push(arr); ids.push(String(o.ID)); }
+  });
+  if (adds.length) s.getRange(s.getLastRow()+1, 1, adds.length, h.length).setValues(adds);
+}
+
+function imsDel(ss, t, delIds) {
+  const s = ss.getSheetByName(IMS_PREFIX + t);
+  if (!s || s.getLastRow() < 2) return;
+  const ids = s.getRange(2,1,s.getLastRow()-1,1).getValues().map(r => String(r[0]));
+  for (let i = ids.length - 1; i >= 0; i--) if (delIds.indexOf(ids[i]) >= 0) s.deleteRow(i+2);
+}
+
+function imsReplaceAll(ss, t, headers, rows) {
+  const s = imsTab(ss, t, headers);
+  s.clearContents();
+  s.getRange(1,1,1,headers.length).setValues([headers]);
+  s.setFrozenRows(1);
+  s.getRange(1,1,1,headers.length).setFontWeight('bold').setBackground('#00463c').setFontColor('#ffffff');
+  if (rows.length) s.getRange(2,1,rows.length,headers.length).setValues(rows.map(o => headers.map(k => imsCell(k, o[k]))));
+}
+
+// keep invoice numbers like 12/11 or 0045 as text; real dates only in Date columns
+function imsCell(k, v) {
+  if (v === undefined || v === null) return '';
+  if (typeof v === 'string' && v !== '' && /Date/.test(k) && /^\d{4}-\d{2}-\d{2}$/.test(v)) { const p = v.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  if (typeof v === 'string' && /^[\d\/\-.\s]+$/.test(v) && !/Date/.test(k)) return "'" + v;
+  return v;
+}
+
+// run once from the editor to authorise access to the sheet
+function imsAuthorize(){ Logger.log(SpreadsheetApp.openById(IMS_SHEET_ID).getName()); }
+</script>
+
+<script id="seed" type="application/json">{"items":[{"id":"I001","sku":"PKTK372","name":"PKBX218Q4 BWB X20 - 0.25 kg (21 x 9.7 x 5.9) cm","customer":"Purplle","unit":"Nos","pp":3.1,"sp":3.63,"open":19550.0,"minLvl":0},{"id":"I002","sku":"PKTK1075","name":"PKBX219Q4 BWB X21 - 0.5 kg (24 x 7.5 x 13.8) cm","customer":"Purplle","unit":"Nos","pp":4.35,"sp":3.69,"open":9.0,"minLvl":0},{"id":"I003","sku":"PKTK3572","name":"PKBX220Q4 BWB X22 - 1 kg (25.5 x 15 x 13) cm","customer":"Purplle","unit":"Nos","pp":7.25,"sp":8.25,"open":18000.0,"minLvl":0},{"id":"I004","sku":"PKTK3041","name":"PKBX123 Purplle Generic X25 - 1.5 kg (26 x 26 x 11) cm5","customer":"Purplle","unit":"Nos","pp":3.55,"sp":13.79,"open":20.0,"minLvl":0},{"id":"I005","sku":"PKTK2220","name":"PKBX078X26 - 2 kg (22 x 26 x 19.6) cm 3 Ply","customer":"Purplle","unit":"Nos","pp":4.6,"sp":13.79,"open":2975.0,"minLvl":0},{"id":"I006","sku":"PKTK2138","name":"PKBX079 X27 - 2.5 kg (27.4 x 21.5 x 21.2) cm 3 P","customer":"Purplle","unit":"Nos","pp":0,"sp":14.88,"open":1500.0,"minLvl":0},{"id":"I007","sku":"PKTK2347","name":"PKBX099 Faces FC06 - 0.25kg","customer":"Purplle","unit":"Nos","pp":2.8,"sp":3.63,"open":27185.0,"minLvl":0},{"id":"I008","sku":"PKTK2348","name":"PKBX100 Faces FC07 - 0.5kg","customer":"Purplle","unit":"Nos","pp":0,"sp":5.15,"open":0,"minLvl":0},{"id":"I009","sku":"PKTK3306","name":"PKBX221 Amazon NC4 (178 x 102 x 102 mm) 3 Ply 140","customer":"Purplle","unit":"Nos","pp":3.24,"sp":3.69,"open":477.0,"minLvl":0},{"id":"I010","sku":"PKTK2685","name":"PKBX009 X09 - 5kg (40 x 25 x 25) cm 5 Ply, 150 G","customer":"Purplle","unit":"Nos","pp":27.12,"sp":37.62,"open":2030.0,"minLvl":0},{"id":"I011","sku":"PKTK2606","name":"PKBX010 X10 - 7 KG (30 X 29 X 40.25)CM 5 PLY, 15","customer":"Purplle","unit":"Nos","pp":34.86,"sp":48.55,"open":470.0,"minLvl":0},{"id":"I012","sku":"PKTK2844","name":"PKBX011 X11 - 7 KG (51.5 X 34 X 20)CM 5 PLY, 150","customer":"Purplle","unit":"Nos","pp":14.3,"sp":0,"open":2572.0,"minLvl":0},{"id":"I013","sku":"PKTK2795","name":"PKBX013X13 - 6kg (42 x 26 x 26) cm 5 Ply, 150 G","customer":"Purplle","unit":"Nos","pp":29.45,"sp":41.55,"open":324.0,"minLvl":0},{"id":"I014","sku":"PKTK2542","name":"PKBX014X14 - 8kg (31 x 30 x 42.5) cm 5 Ply, 150","customer":"Purplle","unit":"Nos","pp":36.75,"sp":51.25,"open":0,"minLvl":0},{"id":"I015","sku":"PKTK554","name":"PKBX080 X28 - 3 kg (28.5 x 23.6 x 22.2) cm 3 Ply","customer":"Purplle","unit":"Nos","pp":8.1,"sp":28.16,"open":2140.0,"minLvl":0},{"id":"I016","sku":"PKTK2381","name":"GEN_SHP_1KG_SHIPPER","customer":"Visage","unit":"Nos","pp":2.3,"sp":6.75,"open":-8900.0,"minLvl":0},{"id":"I017","sku":"PKTK3138","name":"A1 GEN_SHP_250G_UNPRINTED_SHIPPER CARTON","customer":"Visage","unit":"Nos","pp":0,"sp":0,"open":0,"minLvl":0},{"id":"I018","sku":"PKTK3222","name":"B4 GEN_SHP_3SSR_MASTER_CARTON 521X419X305","customer":"Visage","unit":"Nos","pp":30.3,"sp":41.3,"open":3950.0,"minLvl":0},{"id":"I019","sku":"PKTK3232","name":"A3 3SSR Inner Carton BSC_03 - 26.7 X 20.3 X 6.35 X Cms","customer":"Visage","unit":"Nos","pp":2.4,"sp":7.5,"open":0,"minLvl":0},{"id":"I020","sku":"PKTK3036","name":"Outer Carton- High Protein Oats 1Kg","customer":"Yogabar","unit":"Nos","pp":64.35,"sp":83.0,"open":1770.0,"minLvl":0},{"id":"I021","sku":"PKTK3936","name":"CFC-High Protein Oats 1kgs New Size","customer":"Yogabar","unit":"Nos","pp":56.36,"sp":77.12,"open":1890.0,"minLvl":0},{"id":"I022","sku":"PKTK3906","name":"BOX BROWN 3PLY PRINTED B0 (8.5X8X16.5)","customer":"Bellavita","unit":"Nos","pp":0,"sp":2.55,"open":75500.0,"minLvl":0},{"id":"I023","sku":"PKTK3907","name":"BOX CORRUGATED 3PLY PRINT B1 (95X95X210)","customer":"Bellavita","unit":"Nos","pp":0,"sp":0,"open":0,"minLvl":0},{"id":"I024","sku":"PKTK3908","name":"CBOX B2 NEW SIZE (175X140X85)","customer":"Bellavita","unit":"Nos","pp":4.33,"sp":4.59,"open":1000.0,"minLvl":0},{"id":"I025","sku":"PKTK3909","name":"BOX CORRUGATED 3LY PRINT B3(170X110X110)","customer":"Bellavita","unit":"Nos","pp":0,"sp":0,"open":0,"minLvl":0},{"id":"I026","sku":"PKTK3910","name":"CBOX B4 NEW SIZE 215X160X130","customer":"Bellavita","unit":"Nos","pp":6.1,"sp":6.35,"open":1000.0,"minLvl":0},{"id":"I027","sku":"PKTK3911","name":"CBOX B5 NEW SIZE 240X200X140","customer":"Bellavita","unit":"Nos","pp":8.2,"sp":8.05,"open":0,"minLvl":0},{"id":"I028","sku":"PKTK3912","name":"BOX CORRUGATED 3PLY PRINT B6 (270X110X75)","customer":"Bellavita","unit":"Nos","pp":4.3,"sp":4.01,"open":0,"minLvl":0},{"id":"I029","sku":"PKTK2873","name":"Corrugated Inner Box 5 ply","customer":"Bliss Chocolate","unit":"Nos","pp":38.8,"sp":0,"open":0,"minLvl":0},{"id":"I030","sku":"PKTK3638","name":"Swiggy Cakes - Outer Carton 5ply 506X381X321","customer":"Bliss Chocolate","unit":"Nos","pp":0,"sp":53.25,"open":930.0,"minLvl":0},{"id":"I031","sku":"PKTK3839","name":"Outer 1 (300 X 160 X 65) mm","customer":"Go Zero","unit":"Nos","pp":2.85,"sp":0,"open":19550.0,"minLvl":0},{"id":"I032","sku":"PKTK3840","name":"Outer 2 (215 X 145 X 125) mm","customer":"Go Zero","unit":"Nos","pp":3.8,"sp":4.95,"open":5000.0,"minLvl":0},{"id":"I033","sku":"PKTK3841","name":"Outer 3 (300 X 200 X 130) mm","customer":"Go Zero","unit":"Nos","pp":0,"sp":0,"open":0,"minLvl":0},{"id":"I034","sku":"PKTK3842","name":"Outer 4 (297 X 150 X 84) mm","customer":"Go Zero","unit":"Nos","pp":2.85,"sp":0,"open":11212.0,"minLvl":0},{"id":"I035","sku":"PKTK3875","name":"HPCB ID 550mmX360mmX270mm 3PLY Blue","customer":"Happilo","unit":"Nos","pp":31.25,"sp":32.0,"open":20.0,"minLvl":0},{"id":"I036","sku":"PKTK992","name":"HPCB ID 54X48X39CM 5PLY BROWN","customer":"Happilo","unit":"Nos","pp":88.33,"sp":0,"open":0,"minLvl":0},{"id":"I037","sku":"PKTK1389","name":"HPCB ID 40X28X26CM 5PLY Green","customer":"Happilo","unit":"Nos","pp":0,"sp":42.0,"open":14400.0,"minLvl":0},{"id":"I038","sku":"PKTK1466","name":"HPCB ID 50X35X25CM 5PLY Purple","customer":"Happilo","unit":"Nos","pp":0,"sp":65.0,"open":9943.0,"minLvl":0},{"id":"I039","sku":"PKTK3774","name":"96 CM KRAFT PAPER GYT SHADE 18 BF 140 GSM","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":1007.0,"minLvl":0},{"id":"I040","sku":"PKTK3900","name":"102 CM KRAFT PAPER GYT 150 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":0,"minLvl":0},{"id":"I041","sku":"PKTK3898","name":"89 CM KRAFT PAPER GYT 150 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":0,"minLvl":0},{"id":"I042","sku":"PKTK3896","name":"89 CM Kraft Paper Natural Shade 18 bf 120 GSM","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":0,"minLvl":0},{"id":"I043","sku":"PKTK3902","name":"102 CM KRAFT PAPER GYT 120 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":0,"minLvl":0},{"id":"I044","sku":"PKTK4010","name":"93 CM KRAFT PAPER REEL GYT140 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":-1007.0,"minLvl":0},{"id":"I045","sku":"PKTK3977","name":"102 CM KRAFT PAPER REEL 140 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":1058.0,"minLvl":0},{"id":"I046","sku":"PKTK3978","name":"106 CM KRAFT PAPER REEL 140 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":1186.0,"minLvl":0},{"id":"I047","sku":"PKTK3979","name":"144 CM KRAFT PAPER REEL 140 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":1638.0,"minLvl":0},{"id":"I048","sku":"PKTK3980","name":"147 CM KRAFT PAPER REEL 140 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":3299.0,"minLvl":0},{"id":"I049","sku":"PKTK3981","name":"87 CM KRAFT PAPER REEL 140 GSM 18 BF","customer":"RM","unit":"Nos","pp":37.0,"sp":35.0,"open":791.0,"minLvl":0},{"id":"I050","sku":"PKTK3233","name":"A4 GEN_SHP_6PSS_UNPRINTED_SHIPPER : 6Part Corrugated Carton","customer":"Visage","unit":"Nos","pp":2.85,"sp":9.45,"open":0,"minLvl":0},{"id":"I051","sku":"PKTK4009","name":"BECO D2C SMALL","customer":"Beco","unit":"Nos","pp":12.1,"sp":10.93,"open":95.0,"minLvl":0},{"id":"I052","sku":"PKTK2736","name":"HP Kashmiri Saffron Outer Carton Box","customer":"Happilo","unit":"Nos","pp":0,"sp":12.5,"open":0,"minLvl":0},{"id":"I053","sku":"PKTK4032","name":"Bubble 6KG Roll","customer":"General","unit":"Roll","pp":1110.0,"sp":1290.0,"open":0,"minLvl":0}],"inward":[{"id":"N0001","date":"2026-10-31","vendor":"Sri Manjunath Packaging","inv":"181/26-27","sku":"PKTK2844","qty":382.0,"rate":14.3,"orderId":"","remark":""},{"id":"N0002","date":"2026-10-31","vendor":"Sri Manjunath Packaging","inv":"181/26-27","sku":"PKTK554","qty":730.0,"rate":8.1,"orderId":"","remark":""},{"id":"N0003","date":"2026-10-31","vendor":"Sri Manjunath Packaging","inv":"181/26-27","sku":"PKTK2220","qty":475.0,"rate":4.6,"orderId":"","remark":""},{"id":"N0004","date":"2026-10-31","vendor":"Sri Manjunath Packaging","inv":"181/26-27","sku":"PKTK3840","qty":2880.0,"rate":3.8,"orderId":"","remark":""},{"id":"N0005","date":"2026-11-02","vendor":"Pragatti Parimal","inv":"PPC/1082/2026-27","sku":"PKTK3036","qty":2390.0,"rate":64.35,"orderId":"","remark":""},{"id":"N0006","date":"2026-11-02","vendor":"Pragatti Parimal","inv":"PPC/1083/2026-27","sku":"PKTK3036","qty":2090.0,"rate":64.35,"orderId":"","remark":""},{"id":"N0007","date":"2026-11-02","vendor":"Pragatti Parimal","inv":"PPC/1081/2026-27","sku":"PKTK992","qty":1088.0,"rate":88.33,"orderId":"","remark":""},{"id":"N0008","date":"2026-11-02","vendor":"Pragatti Parimal","inv":"PPC/1081/2026-27","sku":"PKTK3036","qty":700.0,"rate":64.35,"orderId":"","remark":""},{"id":"N0009","date":"2026-11-02","vendor":"Sri Manjunath Packaging","inv":"185/26-27","sku":"PKTK3839","qty":13216.0,"rate":2.85,"orderId":"","remark":""},{"id":"N0010","date":"2026-11-02","vendor":"Sri Manjunath Packaging","inv":"185/26-27","sku":"PKTK3842","qty":5038.0,"rate":2.85,"orderId":"","remark":""},{"id":"N0011","date":"2026-11-03","vendor":"Vitha Packaging","inv":"VPS/26-27/403","sku":"PKTK3910","qty":49050.0,"rate":6.1,"orderId":"","remark":""},{"id":"N0012","date":"2026-11-03","vendor":"Vitha Packaging","inv":"VPS/26-27/403","sku":"PKTK3911","qty":23850.0,"rate":8.2,"orderId":"","remark":""},{"id":"N0013","date":"2026-11-03","vendor":"Vitha Packaging","inv":"VPS/26-27/403","sku":"PKTK3912","qty":17250.0,"rate":4.3,"orderId":"","remark":""},{"id":"N0014","date":"2026-11-04","vendor":"Pragatti Parimal","inv":"PPC/1096/2026-27","sku":"PKTK2873","qty":5152.0,"rate":38.8,"orderId":"","remark":""},{"id":"N0015","date":"2026-11-05","vendor":"Pragatti Parimal","inv":"PPC/1100/2026-27","sku":"PKTK3036","qty":483.0,"rate":64.35,"orderId":"","remark":""},{"id":"N0016","date":"2026-11-05","vendor":"Pragatti Parimal","inv":"PPC/1100/2026-27","sku":"PKTK3936","qty":2210.0,"rate":56.36,"orderId":"","remark":""},{"id":"N0017","date":"2026-11-05","vendor":"Pragatti Parimal","inv":"PPC/1101/2026-27","sku":"PKTK3936","qty":2310.0,"rate":56.36,"orderId":"","remark":""},{"id":"N0018","date":"2026-11-05","vendor":"Pragatti Parimal","inv":"PPC/1105/2026-27","sku":"PKTK3936","qty":3600.0,"rate":56.36,"orderId":"","remark":""},{"id":"N0019","date":"2026-11-05","vendor":"Vitha Packaging","inv":"VPS/26-27/407","sku":"PKTK2347","qty":3550.0,"rate":2.8,"orderId":"","remark":""},{"id":"N0020","date":"2026-11-05","vendor":"Vitha Packaging","inv":"VPS/26-27/407","sku":"PKTK3572","qty":12600.0,"rate":7.25,"orderId":"","remark":""},{"id":"N0021","date":"2026-11-06","vendor":"Sri Manjunath Packaging","inv":"195/26-27","sku":"PKTK2381","qty":17800.0,"rate":2.3,"orderId":"","remark":""},{"id":"N0022","date":"2026-11-09","vendor":"Sri Manjunath Packaging","inv":"201/26-27","sku":"PKTK3306","qty":7621.0,"rate":1.15,"orderId":"","remark":""},{"id":"N0023","date":"2026-11-09","vendor":"Sri Manjunath Packaging","inv":"201/26-27","sku":"PKTK1075","qty":24241.0,"rate":1.3,"orderId":"","remark":""},{"id":"N0024","date":"2026-11-10","vendor":"Pragatti Parimal","inv":"PPC/1122/2026-27","sku":"PKTK3936","qty":530.0,"rate":56.36,"orderId":"","remark":""},{"id":"N0025","date":"2026-11-11","vendor":"Sri Manjunath Packaging","inv":"204/26-27","sku":"PKTK2381","qty":1470.0,"rate":2.3,"orderId":"","remark":""},{"id":"N0026","date":"2026-11-11","vendor":"Sri Manjunath Packaging","inv":"204/26-27","sku":"PKTK3232","qty":8850.0,"rate":2.4,"orderId":"","remark":""},{"id":"N0027","date":"2026-11-12","vendor":"Vitha Packaging","inv":"VPS/26-27/414","sku":"PKTK3572","qty":10000.0,"rate":7.25,"orderId":"","remark":""},{"id":"N0028","date":"2026-11-12","vendor":"Vitha Packaging","inv":"VPS/26-27/410","sku":"PKTK3572","qty":14800.0,"rate":7.25,"orderId":"","remark":""},{"id":"N0029","date":"2026-11-12","vendor":"Vitha Packaging","inv":"VPS/26-27/410","sku":"PKTK3911","qty":12500.0,"rate":8.2,"orderId":"","remark":""},{"id":"N0030","date":"2026-11-12","vendor":"Vitha Packaging","inv":"VPS/26-27/410","sku":"PKTK3875","qty":1260.0,"rate":31.25,"orderId":"","remark":""},{"id":"N0031","date":"2026-11-15","vendor":"Balaji Malts","inv":"4357","sku":"PKTK3896","qty":948.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0032","date":"2026-11-15","vendor":"Balaji Malts","inv":"4357","sku":"PKTK4010","qty":2200.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0033","date":"2026-11-15","vendor":"Balaji Malts","inv":"4357","sku":"PKTK3898","qty":1530.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0034","date":"2026-11-15","vendor":"Balaji Malts","inv":"4357","sku":"PKTK4010","qty":1007.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0035","date":"2026-11-15","vendor":"Balaji Malts","inv":"4337","sku":"PKTK3900","qty":1240.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0036","date":"2026-11-15","vendor":"Balaji Malts","inv":"4337","sku":"PKTK3898","qty":2926.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0037","date":"2026-11-15","vendor":"Balaji Malts","inv":"4337","sku":"PKTK4010","qty":3631.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0038","date":"2026-11-15","vendor":"Balaji Malts","inv":"4337","sku":"PKTK3774","qty":8119.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0039","date":"2026-11-15","vendor":"Balaji Malts","inv":"4337","sku":"PKTK3902","qty":352.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0040","date":"2026-11-15","vendor":"Balaji Malts","inv":"4337","sku":"PKTK3896","qty":1360.0,"rate":37.0,"orderId":"","remark":""},{"id":"N0041","date":"2026-11-17","vendor":"Vitha Packaging","inv":"VPS/26-27/420","sku":"PKTK1075","qty":15900.0,"rate":4.35,"orderId":"","remark":""},{"id":"N0042","date":"2026-11-17","vendor":"Vitha Packaging","inv":"VPS/26-27/420","sku":"PKTK3572","qty":7800.0,"rate":7.25,"orderId":"","remark":""},{"id":"N0043","date":"2026-11-17","vendor":"Sri Manjunath Packaging","inv":"213/26-27","sku":"PKTK3306","qty":8982.0,"rate":1.15,"orderId":"","remark":""},{"id":"N0044","date":"2026-11-17","vendor":"Sri Manjunath Packaging","inv":"213/26-27","sku":"PKTK3572","qty":11678.0,"rate":2.55,"orderId":"","remark":""},{"id":"N0045","date":"2026-11-17","vendor":"Sri Manjunath Packaging","inv":"213/26-27","sku":"PKTK3041","qty":1750.0,"rate":3.55,"orderId":"","remark":""},{"id":"N0046","date":"2026-11-17","vendor":"Sri Manjunath Packaging","inv":"213/26-27","sku":"PKTK3233","qty":8150.0,"rate":2.85,"orderId":"","remark":""},{"id":"N0047","date":"2026-11-18","vendor":"Sri Manjunath Packaging","inv":"215","sku":"PKTK3233","qty":3900.0,"rate":2.85,"orderId":"","remark":""},{"id":"N0048","date":"2026-11-18","vendor":"Vitha Packaging","inv":"VPS/26-27/422","sku":"PKTK1075","qty":18700.0,"rate":4.35,"orderId":"","remark":""},{"id":"N0049","date":"2026-11-18","vendor":"Vitha Packaging","inv":"VPS/26-27/422","sku":"PKTK3572","qty":11250.0,"rate":7.25,"orderId":"","remark":""},{"id":"N0050","date":"2026-11-18","vendor":"Sri Manjunath Packaging","inv":"215","sku":"PKTK3041","qty":5350.0,"rate":3.55,"orderId":"","remark":""},{"id":"N0051","date":"2026-11-19","vendor":"Rajshree","inv":"2527","sku":"PKTK3572","qty":2618.0,"rate":7.6,"orderId":"","remark":""},{"id":"N0052","date":"2026-11-20","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK2348","qty":6161.0,"rate":1.3,"orderId":"","remark":""},{"id":"N0053","date":"2026-11-21","vendor":"Vitha Packaging","inv":"VPS/26-27/428","sku":"PKTK3910","qty":10100.0,"rate":6.1,"orderId":"","remark":""},{"id":"N0054","date":"2026-11-21","vendor":"Vitha Packaging","inv":"VPS/26-27/428","sku":"PKTK3912","qty":10100.0,"rate":4.3,"orderId":"","remark":""},{"id":"N0055","date":"2026-11-21","vendor":"Vitha Packaging","inv":"VPS/26-27/428","sku":"PKTK1075","qty":12200.0,"rate":4.35,"orderId":"","remark":""},{"id":"N0056","date":"2026-11-21","vendor":"Vitha Packaging","inv":"VPS/26-27/428","sku":"PKTK372","qty":5950.0,"rate":3.0,"orderId":"","remark":""},{"id":"N0057","date":"2026-11-21","vendor":"Vitha Packaging","inv":"VPS/26-27/426","sku":"PKTK372","qty":14500.0,"rate":3.0,"orderId":"","remark":""},{"id":"N0058","date":"2026-11-23","vendor":"Pragatti Parimal","inv":"PPC/1191/2026-27","sku":"PKTK2542","qty":4590.0,"rate":36.75,"orderId":"","remark":""},{"id":"N0059","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1200/2026-27","sku":"PKTK2685","qty":700.0,"rate":27.12,"orderId":"","remark":""},{"id":"N0060","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1200/2026-27","sku":"PKTK2542","qty":30.0,"rate":36.75,"orderId":"","remark":""},{"id":"N0061","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1200/2026-27","sku":"PKTK2220","qty":3169.0,"rate":9.74,"orderId":"","remark":""},{"id":"N0062","date":"2026-11-24","vendor":"Vitha Packaging","inv":"VPS/26-27/432","sku":"PKTK4009","qty":5605.0,"rate":2.8,"orderId":"","remark":""},{"id":"N0063","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1199/2026-27","sku":"PKTK2606","qty":254.0,"rate":34.86,"orderId":"","remark":""},{"id":"N0064","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1199/2026-27","sku":"PKTK2795","qty":3640.0,"rate":29.45,"orderId":"","remark":""},{"id":"N0065","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1199/2026-27","sku":"PKTK2685","qty":850.0,"rate":27.12,"orderId":"","remark":""},{"id":"N0066","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1198/2026-27","sku":"PKTK2542","qty":3335.0,"rate":36.75,"orderId":"","remark":""},{"id":"N0067","date":"2026-11-24","vendor":"Pragatti Parimal","inv":"PPC/1198/2026-27","sku":"PKTK2606","qty":1300.0,"rate":34.86,"orderId":"","remark":""},{"id":"N0068","date":"2026-11-24","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK2347","qty":5000.0,"rate":0,"orderId":"","remark":""},{"id":"N0069","date":"2026-11-24","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK2347","qty":14100.0,"rate":0,"orderId":"","remark":""},{"id":"N0070","date":"2026-11-25","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK2736","qty":1100.0,"rate":2.55,"orderId":"","remark":""},{"id":"N0071","date":"2026-11-25","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK2347","qty":16631.0,"rate":0,"orderId":"","remark":""},{"id":"N0072","date":"2026-11-25","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK2347","qty":1000.0,"rate":0,"orderId":"","remark":""},{"id":"N0073","date":"2026-11-25","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK1075","qty":5150.0,"rate":0,"orderId":"","remark":""},{"id":"N0074","date":"2026-11-25","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK3572","qty":4000.0,"rate":2.55,"orderId":"","remark":""},{"id":"N0075","date":"2026-11-26","vendor":"Vitha Packaging","inv":"VPS/26-27/433","sku":"PKTK372","qty":25000.0,"rate":3.0,"orderId":"","remark":""},{"id":"N0076","date":"2026-11-26","vendor":"Vitha Packaging","inv":"VPS/26-27/433","sku":"PKTK1075","qty":12050.0,"rate":4.35,"orderId":"","remark":""},{"id":"N0077","date":"2026-11-26","vendor":"Vitha Packaging","inv":"VPS/26-27/434","sku":"PKTK3911","qty":14350.0,"rate":8.2,"orderId":"","remark":""},{"id":"N0078","date":"2026-11-26","vendor":"Vitha Packaging","inv":"VPS/26-27/434","sku":"PKTK372","qty":14050.0,"rate":3.1,"orderId":"","remark":""},{"id":"N0079","date":"2026-11-26","vendor":"Rajshree","inv":"2603","sku":"PKTK3908","qty":19150.0,"rate":4.33,"orderId":"","remark":""},{"id":"N0080","date":"2026-11-26","vendor":"Rajshree","inv":"2604","sku":"PKTK3908","qty":15550.0,"rate":4.33,"orderId":"","remark":""},{"id":"N0081","date":"2026-11-26","vendor":"Rajshree","inv":"2604","sku":"PKTK3572","qty":2200.0,"rate":7.6,"orderId":"","remark":""},{"id":"N0082","date":"2026-11-27","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK1075","qty":12555.0,"rate":0,"orderId":"","remark":""},{"id":"N0083","date":"2026-11-28","vendor":"Rajshree","inv":"2632","sku":"PKTK3572","qty":9750.0,"rate":7.6,"orderId":"","remark":""},{"id":"N0084","date":"2026-11-29","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK3041","qty":7000.0,"rate":0,"orderId":"","remark":""},{"id":"N0085","date":"2026-11-29","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK3041","qty":5210.0,"rate":0,"orderId":"","remark":""},{"id":"N0086","date":"2026-12-01","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK3232","qty":3523.0,"rate":2.4,"orderId":"","remark":""},{"id":"N0087","date":"2026-12-01","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK3232","qty":3150.0,"rate":2.4,"orderId":"","remark":""},{"id":"N0088","date":"2026-12-01","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK3233","qty":2305.0,"rate":2.85,"orderId":"O025","remark":""},{"id":"N0089","date":"2026-12-01","vendor":"Sri Manjunath Packaging","inv":"to be added","sku":"PKTK2348","qty":11610.0,"rate":1.3,"orderId":"O016","remark":""},{"id":"N0090","date":"2026-12-02","vendor":"Rajshree","inv":"2649","sku":"PKTK3572","qty":5535.0,"rate":7.6,"orderId":"O010","remark":""}],"dispatch":[{"id":"D0001","date":"2026-11-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2372","sku":"PKTK3906","qty":27600.0,"rate":2.55,"pp":2.45,"logi":4000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0002","date":"2026-11-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2372","sku":"PKTK3911","qty":2436.0,"rate":8.2,"pp":8.2,"logi":1500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0003","date":"2026-11-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2372","sku":"PKTK3912","qty":2850.0,"rate":4.01,"pp":4.3,"logi":1000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0004","date":"2026-11-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2373","sku":"PKTK3911","qty":13714.0,"rate":8.2,"pp":8.2,"logi":3000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0005","date":"2026-11-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2375","sku":"PKTK3906","qty":25300.0,"rate":2.55,"pp":2.45,"logi":5000.0,"unload":0,"vehicle":"","transporter":"","trip":"T001","tripFreight":23000.0,"remark":""},{"id":"D0006","date":"2026-11-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2375","sku":"PKTK3910","qty":19250.0,"rate":6.35,"pp":6.1,"logi":8000.0,"unload":0,"vehicle":"","transporter":"","trip":"T001","tripFreight":0,"remark":""},{"id":"D0007","date":"2026-11-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2375","sku":"PKTK3912","qty":14400.0,"rate":4.01,"pp":4.3,"logi":10000.0,"unload":0,"vehicle":"","transporter":"","trip":"T001","tripFreight":0,"remark":""},{"id":"D0008","date":"2026-11-02","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/392","sku":"PKTK372","qty":12500.0,"rate":3.73,"pp":3.0,"logi":1000.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0009","date":"2026-11-02","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/392","sku":"PKTK3572","qty":10000.0,"rate":8.17,"pp":7.25,"logi":1200.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0010","date":"2026-11-02","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/392","sku":"PKTK2347","qty":20000.0,"rate":3.73,"pp":2.8,"logi":1200.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0011","date":"2026-11-03","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/394","sku":"PKTK3036","qty":2650.0,"rate":83.0,"pp":64.35,"logi":9000.0,"unload":1500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0012","date":"2026-11-04","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2414","sku":"PKTK3906","qty":14700.0,"rate":2.55,"pp":2.45,"logi":4000.0,"unload":0,"vehicle":"","transporter":"","trip":"T002","tripFreight":23000.0,"remark":""},{"id":"D0013","date":"2026-11-04","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2414","sku":"PKTK3911","qty":7700.0,"rate":8.2,"pp":8.2,"logi":7000.0,"unload":0,"vehicle":"","transporter":"","trip":"T002","tripFreight":0,"remark":""},{"id":"D0014","date":"2026-11-04","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2415","sku":"PKTK3906","qty":7900.0,"rate":2.55,"pp":2.45,"logi":4000.0,"unload":0,"vehicle":"","transporter":"","trip":"T002","tripFreight":0,"remark":""},{"id":"D0015","date":"2026-11-04","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2415","sku":"PKTK3910","qty":30800.0,"rate":6.35,"pp":6.1,"logi":8000.0,"unload":0,"vehicle":"","transporter":"","trip":"T002","tripFreight":0,"remark":""},{"id":"D0016","date":"2026-11-05","customer":"VISAGE LINES PERSONAL CARE PRIVATE LIMITED","inv":"HR/26-27/2429","sku":"PKTK2381","qty":8900.0,"rate":6.75,"pp":2.3,"logi":4500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0017","date":"2026-11-05","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/395","sku":"PKTK3572","qty":12600.0,"rate":8.17,"pp":7.25,"logi":3500.0,"unload":800.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0018","date":"2026-11-05","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/395","sku":"PKTK2347","qty":10735.0,"rate":3.73,"pp":2.8,"logi":1000.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0019","date":"2026-11-05","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/396","sku":"PKTK3306","qty":530.0,"rate":3.69,"pp":2.3,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0020","date":"2026-11-05","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/397","sku":"PKTK3936","qty":1850.0,"rate":77.12,"pp":56.36,"logi":7000.0,"unload":1000.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0021","date":"2026-11-05","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/398","sku":"PKTK3036","qty":463.0,"rate":83.0,"pp":64.35,"logi":1000.0,"unload":500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0022","date":"2026-11-06","customer":"VISAGE LINES PERSONAL CARE PRIVATE LIMITED","inv":"HR/26-27/2443","sku":"PKTK3222","qty":1490.0,"rate":41.3,"pp":32.5,"logi":4500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0023","date":"2026-11-07","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/399","sku":"PKTK1075","qty":12000.0,"rate":5.15,"pp":1.3,"logi":6500.0,"unload":800.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0024","date":"2026-11-07","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/400","sku":"PKTK3306","qty":4000.0,"rate":3.69,"pp":2.3,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0025","date":"2026-11-12","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/404","sku":"PKTK1075","qty":12250.0,"rate":5.15,"pp":1.3,"logi":1000.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0026","date":"2026-11-12","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/404","sku":"PKTK3572","qty":10000.0,"rate":8.17,"pp":7.25,"logi":3000.0,"unload":900.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0027","date":"2026-11-12","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/405","sku":"PKTK3306","qty":6000.0,"rate":3.69,"pp":2.3,"logi":500.0,"unload":100.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0028","date":"2026-11-12","customer":"PRAGATTI PARIMALA CO","inv":"BLR/26-27/401","sku":"PKTK3977","qty":1058.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0029","date":"2026-11-12","customer":"PRAGATTI PARIMALA CO","inv":"BLR/26-27/401","sku":"PKTK3978","qty":1186.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0030","date":"2026-11-12","customer":"PRAGATTI PARIMALA CO","inv":"BLR/26-27/401","sku":"PKTK3979","qty":1638.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0031","date":"2026-11-12","customer":"PRAGATTI PARIMALA CO","inv":"BLR/26-27/401","sku":"PKTK3980","qty":3299.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0032","date":"2026-11-12","customer":"PRAGATTI PARIMALA CO","inv":"BLR/26-27/401","sku":"PKTK3981","qty":791.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0033","date":"2026-11-13","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/410","sku":"PKTK3036","qty":3000.0,"rate":83.0,"pp":64.35,"logi":8000.0,"unload":1500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0034","date":"2026-11-13","customer":"Skky Desserts Private Limited-KA1","inv":"BLR/26-27/406","sku":"PKTK3840","qty":5000.0,"rate":4.95,"pp":3.2,"logi":2000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0035","date":"2026-11-13","customer":"HAPPILO INTERNATIONAL PRIVATE LIMITED","inv":"BLR/26-27/407","sku":"PKTK1389","qty":3390.0,"rate":42.0,"pp":36.26,"logi":7000.0,"unload":169.5,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0036","date":"2026-11-13","customer":"HAPPILO INTERNATIONAL PRIVATE LIMITED","inv":"BLR/26-27/407","sku":"PKTK1466","qty":5340.0,"rate":65.0,"pp":52.5,"logi":10000.0,"unload":267.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0037","date":"2026-11-13","customer":"HAPPILO INTERNATIONAL PRIVATE LIMITED","inv":"BLR/26-27/408","sku":"PKTK3875","qty":1280.0,"rate":32.0,"pp":31.25,"logi":500.0,"unload":64.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0038","date":"2026-11-13","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/409","sku":"PKTK3306","qty":5000.0,"rate":3.96,"pp":2.3,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0039","date":"2026-11-14","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/411","sku":"PKTK3936","qty":2300.0,"rate":77.12,"pp":56.36,"logi":8000.0,"unload":1500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0040","date":"2026-11-16","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/412","sku":"PKTK3774","qty":8119.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0041","date":"2026-11-16","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/412","sku":"PKTK3900","qty":1240.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0042","date":"2026-11-16","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/412","sku":"PKTK3898","qty":2926.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0043","date":"2026-11-16","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/412","sku":"PKTK3896","qty":1360.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0044","date":"2026-11-16","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/412","sku":"PKTK3902","qty":352.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0045","date":"2026-11-16","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/412","sku":"PKTK4010","qty":3631.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0046","date":"2026-11-16","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/413","sku":"PKTK3936","qty":3530.0,"rate":77.12,"pp":56.36,"logi":9000.0,"unload":1500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0047","date":"2026-11-17","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/414","sku":"PKTK3041","qty":1870.0,"rate":14.18,"pp":12.1,"logi":1000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0048","date":"2026-11-17","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/414","sku":"PKTK1075","qty":15900.0,"rate":5.15,"pp":1.3,"logi":2000.0,"unload":500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0049","date":"2026-11-17","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/414","sku":"PKTK372","qty":7050.0,"rate":3.73,"pp":3.0,"logi":500.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0050","date":"2026-11-17","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/415","sku":"PKTK3306","qty":1550.0,"rate":3.69,"pp":2.3,"logi":500.0,"unload":100.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0051","date":"2026-11-18","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/416","sku":"PKTK3898","qty":1530.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0052","date":"2026-11-18","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/416","sku":"PKTK3774","qty":1007.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0053","date":"2026-11-18","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/416","sku":"PKTK3896","qty":948.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0054","date":"2026-11-18","customer":"SRI MANJUNATHA PACKAGING","inv":"BLR/26-27/416","sku":"PKTK4010","qty":2200.0,"rate":35.0,"pp":37.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0055","date":"2026-11-19","customer":"VISAGE LINES PERSONAL CARE PRIVATE LIMITED","inv":"HR/26-27/2525","sku":"PKTK3233","qty":12050.0,"rate":9.45,"pp":2.85,"logi":6500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0056","date":"2026-11-19","customer":"VISAGE LINES PERSONAL CARE PRIVATE LIMITED","inv":"HR/26-27/2525","sku":"PKTK3232","qty":8850.0,"rate":7.5,"pp":2.4,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0057","date":"2026-11-19","customer":"VISAGE LINES PERSONAL CARE PRIVATE LIMITED","inv":"HR/26-27/2525","sku":"PKTK3222","qty":968.0,"rate":41.3,"pp":32.5,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0058","date":"2026-11-19","customer":"VISAGE LINES PERSONAL CARE PRIVATE LIMITED","inv":"HR/26-27/2525","sku":"PKTK2381","qty":1470.0,"rate":6.75,"pp":2.3,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0059","date":"2026-11-19","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/417","sku":"PKTK1075","qty":15000.0,"rate":5.1,"pp":4.35,"logi":6000.0,"unload":700.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0060","date":"2026-11-19","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/417","sku":"PKTK3572","qty":15000.0,"rate":8.25,"pp":7.25,"logi":8000.0,"unload":1000.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0061","date":"2026-11-19","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/417","sku":"PKTK2220","qty":250.0,"rate":13.79,"pp":9.74,"logi":0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0062","date":"2026-11-19","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/417","sku":"PKTK3041","qty":2000.0,"rate":13.93,"pp":12.1,"logi":1000.0,"unload":500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0063","date":"2026-11-20","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/419","sku":"PKTK3572","qty":10000.0,"rate":8.17,"pp":7.25,"logi":3000.0,"unload":1000.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0064","date":"2026-11-20","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/419","sku":"PKTK3041","qty":3250.0,"rate":14.18,"pp":12.1,"logi":500.0,"unload":800.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0065","date":"2026-11-20","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/419","sku":"PKTK2348","qty":6161.0,"rate":5.15,"pp":4.35,"logi":500.0,"unload":100.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0066","date":"2026-11-20","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/419","sku":"PKTK2606","qty":470.0,"rate":48.55,"pp":34.86,"logi":500.0,"unload":100.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0067","date":"2026-11-20","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/419","sku":"PKTK2795","qty":224.0,"rate":41.28,"pp":29.45,"logi":500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0068","date":"2026-11-21","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/421","sku":"PKTK2220","qty":3200.0,"rate":14.18,"pp":9.74,"logi":2000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0069","date":"2026-11-21","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/422","sku":"PKTK554","qty":2140.0,"rate":28.16,"pp":10.2,"logi":2500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0070","date":"2026-11-21","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2558","sku":"PKTK3910","qty":5000.0,"rate":6.35,"pp":6.1,"logi":1000.0,"unload":0,"vehicle":"","transporter":"","trip":"T003","tripFreight":23000.0,"remark":""},{"id":"D0071","date":"2026-11-21","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2557","sku":"PKTK3910","qty":5100.0,"rate":6.35,"pp":6.1,"logi":1000.0,"unload":0,"vehicle":"","transporter":"","trip":"T003","tripFreight":0,"remark":""},{"id":"D0072","date":"2026-11-21","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2557","sku":"PKTK3911","qty":5350.0,"rate":8.2,"pp":8.2,"logi":2000.0,"unload":0,"vehicle":"","transporter":"","trip":"T003","tripFreight":0,"remark":""},{"id":"D0073","date":"2026-11-21","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2556","sku":"PKTK3911","qty":7150.0,"rate":8.2,"pp":8.2,"logi":3000.0,"unload":0,"vehicle":"","transporter":"","trip":"T003","tripFreight":0,"remark":""},{"id":"D0074","date":"2026-11-21","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2556","sku":"PKTK3912","qty":10100.0,"rate":4.01,"pp":4.3,"logi":15000.0,"unload":300.0,"vehicle":"","transporter":"","trip":"T003","tripFreight":0,"remark":""},{"id":"D0075","date":"2026-11-21","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/423","sku":"PKTK372","qty":20450.0,"rate":3.66,"pp":3.0,"logi":2000.0,"unload":100.0,"vehicle":"","transporter":"","trip":"T003","tripFreight":0,"remark":""},{"id":"D0076","date":"2026-11-21","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/423","sku":"PKTK1075","qty":11500.0,"rate":5.22,"pp":4.35,"logi":1000.0,"unload":100.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0077","date":"2026-11-21","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/423","sku":"PKTK3572","qty":1600.0,"rate":8.31,"pp":7.25,"logi":1000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0078","date":"2026-11-23","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/425","sku":"PKTK2347","qty":5000.0,"rate":3.73,"pp":2.8,"logi":500.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0079","date":"2026-11-24","customer":"KWICK LIVING (I) PRIVATE LIMITED","inv":"HR/26-27/2579","sku":"PKTK4009","qty":5700.0,"rate":10.93,"pp":12.8,"logi":5000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0080","date":"2026-11-24","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/426","sku":"PKTK2347","qty":14300.0,"rate":3.73,"pp":2.8,"logi":915.0,"unload":100.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0081","date":"2026-11-24","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/427","sku":"PKTK3936","qty":2860.0,"rate":77.12,"pp":56.36,"logi":9000.0,"unload":1500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0082","date":"2026-11-26","customer":"HAPPILO INTERNATIONAL PRIVATE LIMITED","inv":"BLR/26-27/429","sku":"PKTK2736","qty":1100.0,"rate":12.5,"pp":7.5,"logi":1200.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0083","date":"2026-11-26","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/428","sku":"PKTK372","qty":25000.0,"rate":3.78,"pp":3.01,"logi":4000.0,"unload":900.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0084","date":"2026-11-26","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/428","sku":"PKTK1075","qty":20000.0,"rate":5.2,"pp":4.35,"logi":9000.0,"unload":1000.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0085","date":"2026-11-26","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/428","sku":"PKTK3572","qty":20000.0,"rate":8.25,"pp":7.25,"logi":12000.0,"unload":2000.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0086","date":"2026-11-26","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/428","sku":"PKTK2606","qty":60.0,"rate":48.63,"pp":34.86,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0087","date":"2026-11-26","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/430","sku":"PKTK2347","qty":14800.0,"rate":3.73,"pp":2.8,"logi":3000.0,"unload":1000.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0088","date":"2026-11-26","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/430","sku":"PKTK2606","qty":230.0,"rate":48.55,"pp":34.86,"logi":500.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0089","date":"2026-11-26","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/430","sku":"PKTK2542","qty":500.0,"rate":51.46,"pp":36.75,"logi":500.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0090","date":"2026-11-26","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2612","sku":"PKTK3911","qty":8064.0,"rate":8.2,"pp":8.2,"logi":2000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0091","date":"2026-11-26","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2611","sku":"PKTK3908","qty":2000.0,"rate":4.44,"pp":4.33,"logi":1000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0092","date":"2026-11-26","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2611","sku":"PKTK3911","qty":6286.0,"rate":8.05,"pp":8.2,"logi":1000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0093","date":"2026-11-27","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/431","sku":"PKTK2542","qty":1000.0,"rate":51.73,"pp":36.75,"logi":1000.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0094","date":"2026-11-27","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/431","sku":"PKTK2138","qty":500.0,"rate":14.66,"pp":8.24,"logi":500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0095","date":"2026-11-27","customer":"SPROUTLIFE FOODS PRIVATE LIMITED","inv":"BLR/26-27/432","sku":"PKTK3036","qty":1320.0,"rate":83.0,"pp":64.35,"logi":6500.0,"unload":1500.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0096","date":"2026-11-28","customer":"BLISS CHOCOLATES INDIA PVT LTD","inv":"BLR/26-27/433","sku":"PKTK3638","qty":930.0,"rate":53.25,"pp":51.5,"logi":0,"unload":72.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0097","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/434","sku":"PKTK3572","qty":6100.0,"rate":8.13,"pp":7.25,"logi":2000.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0098","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/434","sku":"PKTK2685","qty":500.0,"rate":37.83,"pp":27.12,"logi":2000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0099","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/434","sku":"PKTK2795","qty":1500.0,"rate":41.55,"pp":29.45,"logi":5000.0,"unload":400.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0100","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/434","sku":"PKTK2542","qty":1500.0,"rate":52.14,"pp":36.75,"logi":8000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0101","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK372","qty":14050.0,"rate":3.63,"pp":3.0,"logi":6000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0102","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK1075","qty":10000.0,"rate":5.1,"pp":4.35,"logi":4000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0103","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK3572","qty":7000.0,"rate":8.25,"pp":7.25,"logi":5000.0,"unload":100.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0104","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK2220","qty":1000.0,"rate":13.79,"pp":9.74,"logi":1000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0105","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK2138","qty":1000.0,"rate":14.88,"pp":8.24,"logi":1000.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0106","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK2347","qty":2600.0,"rate":3.63,"pp":2.8,"logi":500.0,"unload":300.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0107","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK2685","qty":1000.0,"rate":37.62,"pp":27.12,"logi":3000.0,"unload":600.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0108","date":"2026-11-28","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/435","sku":"PKTK2542","qty":150.0,"rate":51.25,"pp":36.75,"logi":1000.0,"unload":200.0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0109","date":"2026-11-30","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/436","sku":"PKTK3041","qty":5000.0,"rate":13.86,"pp":12.1,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0110","date":"2026-11-30","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/437","sku":"PKTK3041","qty":5000.0,"rate":14.18,"pp":12.1,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0111","date":"2026-11-30","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/439","sku":"PKTK3041","qty":2210.0,"rate":13.79,"pp":12.1,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0112","date":"2026-12-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2656","sku":"PKTK3908","qty":8700.0,"rate":4.44,"pp":4.33,"logi":4500.0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0113","date":"2026-12-01","customer":"IDAM NATURAL WELLNESS PRIVATE LIMITED","inv":"HR/26-27/2655","sku":"PKTK3908","qty":25000.0,"rate":4.59,"pp":4.33,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0114","date":"2026-12-02","customer":"K D SUPPLY CHAIN SOLUTIONS PRIVATE LIMITED","inv":"HR/26-27/2680","sku":"PKTK4032","qty":25.0,"rate":1290.0,"pp":1110.0,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""},{"id":"D0115","date":"2026-12-03","customer":"MANASH E-COMMERCE PRIVATE LIMITED","inv":"BLR/26-27/440","sku":"PKTK1075","qty":10000.0,"rate":3.69,"pp":1.3,"logi":0,"unload":0,"vehicle":"","transporter":"","trip":"","tripFreight":0,"remark":""}],"orders":[{"id":"O001","odate":"2026-12-01","vendor":"Vitha Packaging","customer":"Purplle","item":"X20","sku":"PKTK372","size":"210X97X59","qty":171000.0,"edd":"","remark":"","closed":""},{"id":"O002","odate":"2026-12-01","vendor":"Vitha Packaging","customer":"Purplle","item":"FC06","sku":"PKTK2347","size":"210X97X59","qty":204000.0,"edd":"","remark":"","closed":""},{"id":"O003","odate":"2026-12-01","vendor":"Vitha Packaging","customer":"Bellavita","item":"B1","sku":"PKTK3907","size":"95X95X210","qty":60000.0,"edd":"","remark":"","closed":""},{"id":"O004","odate":"2026-12-01","vendor":"Vitha Packaging","customer":"Bellavita","item":"B4","sku":"PKTK3910","size":"215X160X130","qty":15000.0,"edd":"","remark":"","closed":""},{"id":"O005","odate":"2026-12-01","vendor":"Vitha Packaging","customer":"Bellavita","item":"B5","sku":"PKTK3911","size":"240X200X140","qty":25000.0,"edd":"","remark":"","closed":""},{"id":"O006","odate":"2026-12-01","vendor":"Vitha Packaging","customer":"Bellavita","item":"B6","sku":"PKTK3912","size":"260X130X65","qty":15000.0,"edd":"","remark":"","closed":""},{"id":"O007","odate":"","vendor":"Sri Manjunath Packaging","customer":"Bellavita","item":"B2","sku":"PKTK3908","size":"175X140X85","qty":50000.0,"edd":"","remark":"","closed":""},{"id":"O008","odate":"","vendor":"Sri Manjunath Packaging","customer":"Bellavita","item":"B3","sku":"PKTK3909","size":"170X110X105","qty":126237.0,"edd":"","remark":"","closed":""},{"id":"O009","odate":"","vendor":"Rajshree","customer":"Purplle","item":"X21","sku":"PKTK1075","size":"240X75X138","qty":50000.0,"edd":"","remark":"","closed":""},{"id":"O010","odate":"","vendor":"Rajshree","customer":"Purplle","item":"X22","sku":"PKTK3572","size":"255X150X130","qty":50000.0,"edd":"","remark":"","closed":""},{"id":"O011","odate":"","vendor":"Rajshree","customer":"Purplle","item":"X25","sku":"PKTK3041","size":"","qty":10000.0,"edd":"","remark":"","closed":""},{"id":"O012","odate":"","vendor":"Rajshree","customer":"Purplle","item":"FC08","sku":"","size":"","qty":8000.0,"edd":"","remark":"","closed":""},{"id":"O013","odate":"","vendor":"Sri Manjunath Packaging","customer":"Purplle","item":"X21","sku":"PKTK1075","size":"","qty":80000.0,"edd":"","remark":"","closed":""},{"id":"O014","odate":"","vendor":"Sri Manjunath Packaging","customer":"Purplle","item":"X22","sku":"PKTK3572","size":"","qty":60000.0,"edd":"","remark":"","closed":""},{"id":"O015","odate":"","vendor":"Sri Manjunath Packaging","customer":"Purplle","item":"X25","sku":"PKTK3041","size":"","qty":10000.0,"edd":"","remark":"","closed":""},{"id":"O016","odate":"","vendor":"Sri Manjunath Packaging","customer":"Purplle","item":"FC07","sku":"PKTK2348","size":"","qty":19000.0,"edd":"","remark":"","closed":""},{"id":"O017","odate":"","vendor":"Sri Manjunath Packaging","customer":"Purplle","item":"Amazon","sku":"PKTK3306","size":"","qty":40000.0,"edd":"","remark":"","closed":""},{"id":"O018","odate":"","vendor":"","customer":"Bellavita","item":"CBOX KENAZ 100ML SINGLE","sku":"","size":"113X80X160","qty":10000.0,"edd":"","remark":"","closed":""},{"id":"O019","odate":"","vendor":"","customer":"Bellavita","item":"PM CFC PRINTED KEN01 3PLY 100MLX1 OL DOM","sku":"","size":"","qty":25000.0,"edd":"","remark":"","closed":""},{"id":"O020","odate":"","vendor":"","customer":"Bellavita","item":"PM CFC PRINTED KEN02 3PLY 100MLX2 OL DOM","sku":"","size":"","qty":10000.0,"edd":"","remark":"","closed":""},{"id":"O021","odate":"","vendor":"","customer":"Bellavita","item":"PM CFC PRINTED KEN03 3PLY 100MLX3 OL DOM","sku":"","size":"","qty":15000.0,"edd":"","remark":"","closed":""},{"id":"O022","odate":"","vendor":"Sri Manjunath Packaging","customer":"Visage","item":"GEN_SHP_1KG_SHIPPER","sku":"PKTK2381","size":"","qty":14000.0,"edd":"","remark":"","closed":""},{"id":"O023","odate":"","vendor":"Sri Manjunath Packaging","customer":"Visage","item":"GEN_SHP_250G_UNPRINTED_SHIPPER","sku":"PKTK3138","size":"","qty":34392.0,"edd":"","remark":"","closed":""},{"id":"O024","odate":"","vendor":"Sri Manjunath Packaging","customer":"Visage","item":"GEN_SHP_3SSR_UNPRINTED_SHIPPER","sku":"","size":"","qty":7633.0,"edd":"","remark":"","closed":""},{"id":"O025","odate":"","vendor":"Sri Manjunath Packaging","customer":"Visage","item":"GEN_SHP_6PSS_UNPRINTED_SHIPPER","sku":"PKTK3233","size":"","qty":8950.0,"edd":"","remark":"","closed":""},{"id":"O026","odate":"","vendor":"Sri Manjunath Packaging","customer":"Visage","item":"GEN_SHP_FBT_SHIPPER","sku":"","size":"","qty":1000.0,"edd":"","remark":"","closed":""},{"id":"O027","odate":"","vendor":"Sri Manjunath Packaging","customer":"Visage","item":"GEN_SHP_REPLENISHMENT_BOX_UNPRINTED","sku":"","size":"","qty":14000.0,"edd":"","remark":"","closed":""},{"id":"O028","odate":"","vendor":"Sri Manjunath Packaging","customer":"Visage","item":"B4 GEN_SHP_3SSR_MASTER_CARTON","sku":"PKTK3222","size":"","qty":2542.0,"edd":"","remark":"","closed":""},{"id":"O029","odate":"","vendor":"Pragatti Parimal","customer":"Purplle","item":"X09","sku":"PKTK2685","size":"","qty":850.0,"edd":"","remark":"","closed":""},{"id":"O030","odate":"","vendor":"Pragatti Parimal","customer":"Purplle","item":"X10","sku":"PKTK2606","size":"","qty":800.0,"edd":"","remark":"","closed":""},{"id":"O031","odate":"","vendor":"Pragatti Parimal","customer":"Purplle","item":"X13","sku":"PKTK2795","size":"","qty":2600.0,"edd":"","remark":"","closed":""},{"id":"O032","odate":"","vendor":"Pragatti Parimal","customer":"Purplle","item":"X14","sku":"PKTK2542","size":"","qty":3950.0,"edd":"","remark":"","closed":""},{"id":"O033","odate":"","vendor":"Pragatti Parimal","customer":"Purplle","item":"X26","sku":"PKTK2220","size":"","qty":7500.0,"edd":"","remark":"","closed":""},{"id":"O034","odate":"","vendor":"Pragatti Parimal","customer":"Purplle","item":"X27","sku":"PKTK2138","size":"","qty":7000.0,"edd":"","remark":"","closed":""},{"id":"O035","odate":"","vendor":"Pragatti Parimal","customer":"Purplle","item":"X28","sku":"PKTK554","size":"","qty":3500.0,"edd":"","remark":"","closed":""},{"id":"O036","odate":"","vendor":"Vitha Packaging","customer":"Wellbeing","item":"WBNB3","sku":"","size":"","qty":2200.0,"edd":"","remark":"","closed":""},{"id":"O037","odate":"","vendor":"Vitha Packaging","customer":"Wellbeing","item":"WBNB2","sku":"","size":"","qty":5400.0,"edd":"","remark":"","closed":""},{"id":"O038","odate":"","vendor":"Vitha Packaging","customer":"Wellbeing","item":"WBNB1","sku":"","size":"","qty":15000.0,"edd":"","remark":"","closed":""}],"plans":[],"settings":[{"id":"openDate","value":"2026-11-01"}],"customers":["BLISS CHOCOLATES INDIA PVT LTD","CONNEDIT BUSINESS SOLUTIONS PRIVATE LIMITED","GREEN BROTHERS INTERNATIONAL PRIVATE LIMITED","HAPPILO INTERNATIONAL PRIVATE LIMITED","HW WELLNESS SOLUTIONS PRIVATE LIMITED","IDAM NATURAL WELLNESS PRIVATE LIMITED","K D SUPPLY CHAIN SOLUTIONS PRIVATE LIMITED","KWICK LIVING (I) PRIVATE LIMITED","MANASH E-COMMERCE PRIVATE LIMITED","NATUROHABIT PRIVATE LIMITED","OCTAVOS ENTERPRISE SOLUTIONS PRIVATE LIMITED","PRAGATTI PARIMALA CO","SPROUTLIFE FOODS PRIVATE LIMITED","SRI MANJUNATHA PACKAGING","Skky Desserts Private Limited-KA1","UNIBIC FOODS INDIA PRIVATE LIMITED","VISAGE LINES PERSONAL CARE PRIVATE LIMITED"],"vendors":["Balaji Malts","Chinar Packaging","Dhanlaxmi","Orchid Lamintes","Pragatti Parimal","Rajshree","Sri Harsh Packaging","Sri Manjunath Packaging","Vitha Packaging"]}</script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;const n=parseFloat(String(v??'').replace(/[,₹\s]/g,''));return isFinite(n)?n:0};
+const r2=v=>Math.round(v*100)/100;
+const fI=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}), f2=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const q=v=>fI.format(v||0), rs=v=>'₹'+fI.format(Math.round(v||0)), rt=v=>f2.format(v||0);
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const fd=s=>s?s.slice(8,10)+'-'+s.slice(5,7)+'-'+s.slice(0,4):'';
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ml=k=>k?MN[+k.slice(5,7)-1]+' '+k.slice(0,4):'';
+const nd=v=>{v=String(v??'').trim();if(!v)return '';let m;
+ if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+p2(m[2])+'-'+p2(m[3]);
+ if(m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))return m[3]+'-'+p2(m[2])+'-'+p2(m[1]);return v};
+const uid=p=>p+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
+
+/* ---------- data ---------- */
+const KEY='bgsg_blr_ims_v1';
+const SCH={
+ items:{tab:'Items',cols:[['id','ID'],['sku','SKU Code'],['name','Item Name'],['customer','Customer'],['unit','Unit'],['pp','Purchase Price','n'],['sp','Sale Price','n'],['open','Opening Stock','n'],['minLvl','Min Level','n'],['_stock','Current Stock','c'],['updatedAt','Updated At']]},
+ inward:{tab:'Inward',cols:[['id','ID'],['date','Date','d'],['vendor','Vendor'],['inv','Invoice No'],['sku','SKU Code'],['_name','Product','c'],['qty','Qty','n'],['rate','Rate','n'],['_value','Value','c'],['orderId','Order Ref'],['remark','Remarks'],['updatedAt','Updated At']]},
+ dispatch:{tab:'Dispatch',cols:[['id','ID'],['date','Date','d'],['customer','Customer'],['inv','Invoice No'],['sku','SKU Code'],['_name','Product','c'],['qty','Dispatch Qty','n'],['rate','Sale Rate','n'],['_sales','Sales Value','c'],['pp','Purchase Rate','n'],['_pval','Purchase Value','c'],['logi','Logistics','n'],['unload','Unloading','n'],['_pnl','P&L','c'],['vehicle','Vehicle No'],['transporter','Transporter'],['trip','Trip ID'],['tripFreight','Trip Freight','n'],['remark','Remarks'],['updatedAt','Updated At']]},
+ orders:{tab:'Orders',cols:[['id','ID'],['odate','Order Date','d'],['vendor','Vendor'],['customer','Customer'],['item','Item Name'],['sku','SKU Code'],['size','Box Size'],['qty','Order Qty','n'],['_rec','Received Qty','c'],['_bal','Balance Qty','c'],['_status','Status','c'],['edd','Expected Date','d'],['closed','Short Closed'],['remark','Remarks'],['updatedAt','Updated At']]},
+ plans:{tab:'Plans',cols:[['id','ID'],['date','Date','d'],['type','Type'],['party','Party'],['sku','SKU Code'],['item','Item'],['qty','Qty','n'],['vehicle','Vehicle No'],['status','Status'],['remark','Remarks'],['updatedAt','Updated At']]},
+ settings:{tab:'Settings',cols:[['id','ID'],['value','Value']]}
+};
+const TBL=Object.keys(SCH);
+let DB, CFG, Q;
+function load(){
+ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.items){DB=s.db||s;}}catch(e){}
+ try{CFG=JSON.parse(localStorage.getItem(KEY+'_cfg')||'{}')}catch(e){CFG={}}
+ try{Q=JSON.parse(localStorage.getItem(KEY+'_q')||'[]')}catch(e){Q=[]}
+ if(!DB||!DB.items){const s=JSON.parse($('#seed').textContent);DB={};TBL.forEach(t=>DB[t]=s[t]||[]);DB.customers=s.customers;DB.vendors=s.vendors;CFG.seeded=1;}
+ TBL.forEach(t=>DB[t]=DB[t]||[]);
+ if(!CFG.url)CFG.url='https://script.google.com/a/macros/packtek.in/s/AKfycbzwxsRAwQ18J6Za5pzcpAk2JZ776iZxWwNjNx5lGgUne3s3C55QwRy-SQVZCFWnsfFk/exec';
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(KEY+'_cfg',JSON.stringify(CFG));localStorage.setItem(KEY+'_q',JSON.stringify(Q))}catch(e){}}
+const setting=(k,d)=>(DB.settings.find(s=>s.id===k)||{}).value||d;
+const openDate=()=>nd(setting('openDate','2026-11-01'));
+const itemBySku=()=>{const m={};DB.items.forEach(i=>m[i.sku]=i);return m};
+const nameOf=s=>(itemBySku()[s]||{}).name||'';
+
+/* ---------- calculations ---------- */
+function stockMap(){
+ const od=openDate(),m={};
+ DB.items.forEach(i=>m[i.sku]={open:num(i.open),in:0,out:0});
+ DB.inward.forEach(w=>{if(w.date<od)return;(m[w.sku]=m[w.sku]||{open:0,in:0,out:0}).in+=num(w.qty)});
+ DB.dispatch.forEach(d=>{if(d.date<od)return;(m[d.sku]=m[d.sku]||{open:0,in:0,out:0}).out+=num(d.qty)});
+ Object.values(m).forEach(x=>x.close=x.open+x.in-x.out);return m;
+}
+const dc=d=>{const s=num(d.qty)*num(d.rate),p=num(d.qty)*num(d.pp);return{s,p,l:num(d.logi),u:num(d.unload),pl:s-p-num(d.logi)-num(d.unload)}};
+function orderCalc(){
+ const rec={};DB.inward.forEach(w=>{if(w.orderId)rec[w.orderId]=(rec[w.orderId]||0)+num(w.qty)});
+ const m={};DB.orders.forEach(o=>{const r=rec[o.id]||0,b=Math.max(num(o.qty)-r,0);
+  const st=!o.vendor?'Yet to plan':o.closed?'Short closed':r>=num(o.qty)&&num(o.qty)>0?'Completed':r>0?'Partial':'Open';m[o.id]={rec:r,bal:o.closed?0:b,st}});return m;
+}
+
+/* ---------- sheet mapping & sync ---------- */
+function toRow(t,r){
+ const o={},sm=t==='items'||t==='inward'||t==='dispatch'||t==='orders'?null:null;let st,oc;
+ if(t==='items')st=stockMap()[r.sku];if(t==='orders')oc=orderCalc()[r.id];
+ SCH[t].cols.forEach(([k,h])=>{let v=r[k];
+  if(k==='_stock')v=st?st.close:'';else if(k==='_name')v=nameOf(r.sku);else if(k==='_value')v=r2(num(r.qty)*num(r.rate));
+  else if(k==='_sales')v=r2(dc(r).s);else if(k==='_pval')v=r2(dc(r).p);else if(k==='_pnl')v=r2(dc(r).pl);
+  else if(k==='_rec')v=oc?oc.rec:'';else if(k==='_bal')v=oc?oc.bal:'';else if(k==='_status')v=oc?oc.st:'';
+  o[h]=v??''});return o;
+}
+function fromRow(t,o){const r={};SCH[t].cols.forEach(([k,h,ty])=>{if(ty==='c')return;let v=o[h];if(ty==='n')v=num(v);else if(ty==='d')v=nd(v);else v=v==null?'':String(v).trim();r[k]=v});return r}
+const hdr=t=>SCH[t].cols.map(c=>c[1]);
+function queue(t,recs,op='upsert'){
+ if(!recs.length)return;
+ if(op==='delete')Q.push({op,table:SCH[t].tab,ids:recs.map(r=>r.id||r),t});
+ else Q.push({op,table:SCH[t].tab,headers:hdr(t),rows:recs.map(r=>toRow(t,r)),t,ids:recs.map(r=>r.id)});
+ persist();flush();
+}
+function touchItems(skus){const s=new Set(skus);queue('items',DB.items.filter(i=>s.has(i.sku)))}
+function touchOrders(ids){const s=new Set(ids.filter(Boolean));queue('orders',DB.orders.filter(o=>s.has(o.id)))}
+let busy=false,lastErr='';
+function status(){const d=$('#sdot'),t=$('#stxt');d.className='dot';
+ if(!CFG.url){t.textContent='Sheet not connected';return}
+ if(lastErr){d.classList.add('err');t.textContent='Sync error · '+Q.length+' pending';return}
+ if(Q.length){d.classList.add('pend');t.textContent=Q.length+' pending…';return}
+ d.classList.add('ok');t.textContent='Synced '+(CFG.last?new Date(CFG.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')}
+async function post(ops){const r=await fetch(CFG.url,{method:'POST',body:JSON.stringify({ops:ops.map(({t,...o})=>o)})});const j=await r.json();if(!j.ok)throw new Error(j.error||'Script error');return j}
+async function flush(){
+ status();if(!CFG.url||busy||!Q.length)return;busy=true;
+ try{while(Q.length){const b=Q.slice(0,15);await post(b);Q.splice(0,b.length);CFG.last=Date.now();lastErr='';persist();status()}}
+ catch(e){lastErr=String(e.message||e);setTimeout(flush,20000)}finally{busy=false;status()}
+}
+async function pull(silent){
+ if(!CFG.url){if(!silent)toast('Add your Apps Script URL in Sync first');return}
+ if(busy)return;busy=true;status();
+ try{const r=await fetch(CFG.url+'?action=all&t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error);
+  const empty=TBL.every(t=>!(j.data[SCH[t].tab]||[]).length);
+  if(empty){busy=false;if(DB.items.length){await pushAll(true);}return}
+  TBL.forEach(t=>{const rows=j.data[SCH[t].tab]||[];DB[t]=rows.map(o=>fromRow(t,o)).filter(r=>r.id)});
+  // re-apply local edits still waiting to upload
+  Q.forEach(op=>{const t=op.t;if(!t)return;if(op.op==='delete')DB[t]=DB[t].filter(r=>!op.ids.includes(r.id));
+   else if(op.op==='upsert')op.rows.forEach(row=>{const rec=fromRow(t,row),i=DB[t].findIndex(x=>x.id===rec.id);i>=0?DB[t][i]=rec:DB[t].push(rec)})});
+  CFG.last=Date.now();lastErr='';persist();if(!silent)toast('Latest data loaded from Google Sheet');render();
+ }catch(e){lastErr=/fetch/i.test(String(e))?'Cannot reach sheet – set the web app access to "Anyone"':String(e.message||e);if(!silent)toast('Pull failed: '+lastErr)}finally{busy=false;status();flush()}
+}
+async function pushAll(auto){
+ if(!CFG.url)return toast('Add your Apps Script URL first');
+ Q=Q.filter(o=>0);TBL.forEach(t=>Q.push({op:'replace',table:SCH[t].tab,headers:hdr(t),rows:DB[t].map(r=>toRow(t,r)),t:null}));
+ persist();toast(auto?'Sheet was empty – uploading existing data…':'Uploading all data to Google Sheet…');await flush();if(!lastErr)toast('All data is now in Google Sheet');render();
+}
+function upd(t,recs,del){const now=new Date().toISOString();
+ if(del){DB[t]=DB[t].filter(r=>!recs.includes(r.id));persist();queue(t,recs,'delete');return}
+ recs.forEach(r=>{r.updatedAt=now;const i=DB[t].findIndex(x=>x.id===r.id);i>=0?DB[t][i]=r:DB[t].push(r)});persist();queue(t,recs)}
+
+/* ---------- shell ---------- */
+const VIEWS=[['dash','Dashboard'],['stock','Stock'],['inward','Inward'],['dispatch','Dispatch'],['pnl','P&L'],['orders','Plan vs Received'],['calendar','Calendar'],['items','Item Master'],['sync','Sheet Sync']];
+let view='dash';const ST={search:'',cust:'',hide:false,month:'',ofilter:'All',calM:today().slice(0,7),pm:'',sort:''};
+const ICO={dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+stock:'<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',inward:'<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+dispatch:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',pnl:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+orders:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+items:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+sync:'<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>'};
+const GRP=[['Overview',['dash']],['Operations',['stock','inward','dispatch','items']],['Planning',['orders','calendar']],['Finance',['pnl']],['Settings',['sync']]];
+function nav(){const L=Object.fromEntries(VIEWS);$('#nav').innerHTML=GRP.map(([g,ks])=>`<div class="grp">${g}</div>`+ks.map(k=>`<a href="#${k}" class="${k===view?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${esc(L[k])}</a>`).join('')).join('');
+ $('#crumb').textContent=L[view];const d=new Date();$('#today').textContent=d.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}
+function render(){view=(location.hash.slice(1)||'dash');if(!VIEWS.some(v=>v[0]===view))view='dash';nav();const f=R[view];$('#view').innerHTML=f();status();(AF[view]||(()=>{}))()}
+const R={},AF={};
+const months=()=>{const s=new Set();DB.dispatch.forEach(d=>d.date&&s.add(d.date.slice(0,7)));DB.inward.forEach(d=>d.date&&s.add(d.date.slice(0,7)));return[...s].sort().reverse()};
+const skuOpts=()=>`<datalist id="skul">${DB.items.map(i=>`<option value="${esc(i.sku)}">${esc(i.name)} · ${esc(i.customer)}</option>`).join('')}</datalist>`;
+const partyList=(id,arr)=>`<datalist id="${id}">${[...new Set(arr.filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+const vendors=()=>[...(DB.vendors||[]),...DB.inward.map(w=>w.vendor),...DB.orders.map(o=>o.vendor)];
+const customers=()=>[...(DB.customers||[]),...DB.dispatch.map(d=>d.customer)];
+const selM=(id,cur,all)=>`<select id="${id}">${all?'<option value="">All months</option>':''}${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${ml(m)}</option>`).join('')}</select>`;
+
+/* ---------- dashboard ---------- */
+R.dash=()=>{
+ const sm=stockMap(),ms=[...new Set(DB.dispatch.map(d=>d.date.slice(0,7)))].sort(),cm=ST.dm&&ms.includes(ST.dm)?ST.dm:(ms[ms.length-1]||today().slice(0,7));
+ const pm=ms[ms.indexOf(cm)-1];
+ const val=sum(DB.items,i=>Math.max(sm[i.sku]?.close||0,0)*num(i.pp));
+ const tot=m=>{const r=DB.dispatch.filter(d=>d.date.slice(0,7)===m);return{r,s:sum(r,d=>dc(d).s),pl:sum(r,d=>dc(d).pl),q:sum(r,d=>num(d.qty)),inv:new Set(r.map(d=>d.inv)).size}};
+ const C=tot(cm),mtd=cm===today().slice(0,7),P=pm&&!mtd?tot(pm):null,chg=(a,b)=>b?((a-b)/Math.abs(b)*100):null;
+ const oc=orderCalc(),open=DB.orders.filter(o=>['Open','Partial'].includes(oc[o.id].st)),utp=DB.orders.filter(o=>!o.vendor);
+ const neg=DB.items.filter(i=>(sm[i.sku]?.close||0)<0),low=DB.items.filter(i=>num(i.minLvl)>0&&(sm[i.sku]?.close||0)>=0&&sm[i.sku].close<num(i.minLvl));
+ const t=today(),t7=new Date();t7.setDate(t7.getDate()+7);const e7=t7.getFullYear()+'-'+p2(t7.getMonth()+1)+'-'+p2(t7.getDate());
+ const up=DB.plans.filter(p=>p.date>=t&&p.date<=e7&&p.status!=='Cancelled').sort((a,b)=>a.date.localeCompare(b.date));
+ const grp=(rows,k)=>{const m={};rows.forEach(d=>{const x=m[k(d)]=m[k(d)]||{s:0,pl:0};const c=dc(d);x.s+=c.s;x.pl+=c.pl});return Object.entries(m)};
+ const topS=grp(C.r,d=>d.sku).sort((a,b)=>b[1].pl-a[1].pl),topSkus=[...topS.slice(0,6),...(topS.length>8?topS.slice(-2):topS.slice(6,8))];
+ const byC=grp(C.r,d=>d.customer).sort((a,b)=>b[1].s-a[1].s).slice(0,8);
+ const mx1=Math.max(1,...topSkus.map(x=>Math.abs(x[1].pl))),mx2=Math.max(1,...byC.map(x=>x[1].s));
+ const vs={};DB.orders.filter(o=>o.vendor).forEach(o=>{const v=vs[o.vendor]=vs[o.vendor]||{q:0,r:0};v.q+=num(o.qty);v.r+=oc[o.id].rec});
+ const delta=(v)=>v==null?'':`<span class="${v<0?'neg':'pos'}">${v<0?'▼':'▲'} ${Math.abs(v).toFixed(1)}%</span> vs ${esc(ml(pm))}`;
+ const short=n=>{const it=itemBySku()[n];return it?it.name:n};
+ return `<div class="bar"><h2>Business overview</h2><select id="dmSel">${ms.slice().reverse().map(m=>`<option value="${m}" ${m===cm?'selected':''}>${ml(m)}</option>`).join('')}</select></div>
+ <div class="kpis">
+ <div class="kpi hl"><span>Stock value (purchase price)</span><b>${rs(val)}</b><em>${q(sum(DB.items,i=>Math.max(sm[i.sku]?.close||0,0)))} units in hand</em></div>
+ <div class="kpi"><span>Sales · ${esc(ml(cm))}</span><b>${rs(C.s)}</b><em>${mtd?'Month to date · '+C.inv+' invoices':delta(chg(C.s,P&&P.s))}</em></div>
+ <div class="kpi"><span>P&amp;L · ${esc(ml(cm))}</span><b class="${C.pl<0?'neg':''}">${rs(C.pl)}</b><em>Margin ${C.s?(C.pl/C.s*100).toFixed(1):'0.0'}%${mtd?' · month to date':P?' · '+delta(chg(C.pl,P.pl)):''}</em></div>
+ <div class="kpi"><span>Dispatched · ${esc(ml(cm))}</span><b>${q(C.q)}</b><em>${C.r.length} lines · ${C.inv} invoices</em></div>
+ <div class="kpi"><span>Balance to receive</span><b>${q(sum(open,o=>oc[o.id].bal))}</b><em>${open.length} open vendor orders</em></div>
+ <div class="kpi"><span>Orders yet to plan</span><b class="${utp.length?'neg':''}">${utp.length}</b><em>${q(sum(utp,o=>num(o.qty)))} qty without vendor</em></div></div>
+ <div class="grid3"><div class="panel"><div class="ph"><h3>Sales and P&amp;L by month</h3><div class="legend"><span><i style="background:#cfe5dc"></i>Sales</span><span><i style="background:var(--g2)"></i>P&amp;L</span></div></div><div class="fig" id="mchart"><svg></svg></div></div>
+ <div class="panel"><div class="ph"><h3>Next 7 days</h3><a class="btn s" href="#calendar">Calendar</a></div>${up.length?`<table><tbody>${up.map(p=>`<tr><td>${fd(p.date).slice(0,5)}</td><td><span class="chip ${p.type==='Inward'?'in':'out'}">${p.type==='Inward'?'In':'Out'}</span></td><td>${esc(p.party)}<div class="mut" style="font-size:12px">${esc(nameOf(p.sku)||p.item)}</div></td><td class="n">${q(p.qty)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nothing planned for the next 7 days.<br><a class="btn s" style="margin-top:10px" data-new="plan" href="#calendar">+ Add plan</a></div>'}</div></div>
+ <div class="grid2"><div class="panel"><div class="ph"><h3>SKU P&amp;L · ${esc(ml(cm))}</h3><a class="btn s" href="#pnl">Full P&amp;L</a></div>${topSkus.map(([k,x])=>`<div class="hb" title="${esc(short(k))}"><span>${esc(short(k))}</span><i class="${x.pl<0?'neg':''}" style="width:${Math.abs(x.pl)/mx1*100}%"></i><span class="n ${x.pl<0?'neg':''}">${rs(x.pl)}</span></div>`).join('')||'<div class="empty">No dispatches this month.</div>'}<p class="mut" style="font-size:12px;margin:10px 0 0">Top 6 earners${topS.length>8?' and the 2 weakest':''}.</p></div>
+ <div class="panel"><div class="ph"><h3>Sales by customer · ${esc(ml(cm))}</h3></div>${byC.map(([k,x])=>`<div class="hb" title="${esc(k)}"><span>${esc(k)}</span><i style="width:${x.s/mx2*100}%"></i><span class="n">${rs(x.s)}</span></div>`).join('')||'<div class="empty">No sales.</div>'}</div></div>
+ <div class="grid2"><div class="panel"><div class="ph"><h3>Vendor order fulfilment</h3><a class="btn s" href="#orders">Plan vs received</a></div><table><thead><tr><th>Vendor</th><th class="n">Ordered</th><th class="n">Received</th><th>Progress</th></tr></thead><tbody>${Object.entries(vs).sort((a,b)=>b[1].q-a[1].q).map(([v,x])=>`<tr><td>${esc(v)}</td><td class="n">${q(x.q)}</td><td class="n">${q(x.r)}</td><td><div class="prog"><i style="width:${x.q?Math.min(x.r/x.q*100,100):0}%"></i></div></td></tr>`).join('')}</tbody></table></div>
+ <div class="panel"><div class="ph"><h3>Stock alerts</h3><a class="btn s" href="#stock">Stock sheet</a></div>${neg.length||low.length?`<table><tbody>${neg.map(i=>`<tr class="click" data-led="${esc(i.sku)}"><td><span class="chip out">Negative</span></td><td>${esc(i.sku)}</td><td>${esc(i.name)}</td><td class="n neg">${q(sm[i.sku].close)}</td></tr>`).join('')}${low.map(i=>`<tr class="click" data-led="${esc(i.sku)}"><td><span class="chip w">Below min</span></td><td>${esc(i.sku)}</td><td>${esc(i.name)}</td><td class="n">${q(sm[i.sku].close)} / ${q(i.minLvl)}</td></tr>`).join('')}</tbody></table><p class="mut" style="font-size:12px;margin:10px 0 0">Negative stock usually means an inward has not been entered yet. Click a row to see the ledger.</p>`:'<div class="empty">All stock levels are fine.</div>'}</div></div>`;
+};
+AF.dash=()=>{
+ $('#dmSel').onchange=e=>{ST.dm=e.target.value;render()};
+ const box=$('#mchart'),svg=box.querySelector('svg');
+ const ms=[...new Set(DB.dispatch.map(d=>d.date.slice(0,7)))].sort().slice(-8);
+ const data=ms.map(m=>{const r=DB.dispatch.filter(d=>d.date.slice(0,7)===m);return{m,s:sum(r,d=>dc(d).s),pl:sum(r,d=>dc(d).pl)}});
+ const draw=()=>{const W=box.clientWidth,H=box.clientHeight,pl=58,pb=26,pt=10,iw=W-pl-8,ih=H-pt-pb;if(W<50)return;
+  const mx=Math.max(1,...data.map(d=>d.s)),mn=Math.min(0,...data.map(d=>d.pl)),rng=mx-mn,y=v=>pt+ih-(v-mn)/rng*ih;
+  const nice=v=>v>=1e7?(v/1e7).toFixed(1)+'Cr':v>=1e5?(v/1e5).toFixed(1)+'L':v>=1e3?(v/1e3).toFixed(0)+'K':String(Math.round(v));
+  let g='';for(let i=0;i<=4;i++){const v=mn+rng*i/4,yy=y(v);g+=`<line x1="${pl}" x2="${W-8}" y1="${yy}" y2="${yy}" stroke="#eef2f0"/><text x="${pl-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#66756f">₹${nice(v)}</text>`}
+  const bw=iw/Math.max(data.length,1),w=Math.min(46,bw*0.28);
+  data.forEach((d,i)=>{const cx=pl+bw*i+bw/2,y0=y(0);
+   g+=`<rect x="${cx-w-2}" y="${y(d.s)}" width="${w}" height="${Math.max(1,y0-y(d.s))}" rx="3" fill="#cfe5dc"><title>${ml(d.m)} sales ${rs(d.s)}</title></rect>`;
+   const yt=Math.min(y(d.pl),y0),hh=Math.max(1,Math.abs(y(d.pl)-y0));
+   g+=`<rect x="${cx+2}" y="${yt}" width="${w}" height="${hh}" rx="3" fill="${d.pl<0?'#cf3f35':'#1f7a64'}"><title>${ml(d.m)} P&L ${rs(d.pl)}</title></rect>`;
+   g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#66756f">${W<520?MN[+d.m.slice(5,7)-1]:ml(d.m)}</text>`;
+   if(W>=520)g+=`<text x="${cx+2+w/2}" y="${yt-5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${d.pl<0?'#cf3f35':'#0f5c4c'}">${nice(d.pl)}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g};
+ draw();if(window.ResizeObserver){const ro=new ResizeObserver(draw);ro.observe(box)}
+};
+
+/* ---------- stock ---------- */
+/* ---------- shared register helpers ---------- */
+const gKeyIn=w=>w.date+'|'+w.vendor+'|'+w.inv;
+const gKeyOut=d=>d.trip?('T:'+d.trip):('I:'+d.date+'|'+d.inv+'|'+d.customer);
+const lastRate=(arr,sku,pf,party,f)=>{const c=arr.filter(x=>x.sku===sku&&num(x[f])>0).sort((a,b)=>b.date.localeCompare(a.date));return num(((pf&&c.find(x=>x[pf]===party))||c[0]||{})[f])};
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'–';
+ST.sort=ST.sort||{};ST.open=ST.open||{};ST.rv=ST.rv||{inward:'grp',dispatch:'grp'};ST.party=ST.party||{inward:'',dispatch:''};ST.pt=ST.pt||'sku';
+function sorted(tk,rows,get,def){const s=ST.sort[tk]||def;if(!s)return rows;const f=get[s.k];if(!f)return rows;return rows.slice().sort((a,b)=>{const x=f(a),y=f(b);const r=typeof x==='string'?x.localeCompare(y):(x-y);return s.d==='a'?r:-r})}
+function th(tk,k,label,cls='',def){const s=ST.sort[tk]||def||{};const on=s.k===k;return `<th class="${cls} sortable${on?' on':''}" data-sort="${tk}:${k}">${label}${on?(s.d==='a'?' ↑':' ↓'):''}</th>`}
+function tableCsv(sel,name){const t=$(sel);if(!t)return;const out=[...t.querySelectorAll('tr')].filter(r=>!r.classList.contains('skip')).map(r=>[...r.cells].filter(c=>!c.classList.contains('act')).map(c=>{let v=c.textContent.replace(/[↑↓▸▾]/g,'').trim();if(c.classList.contains('n'))v=v.replace(/[₹,%]/g,'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(','));dl(name+'_'+today()+'.csv',out.join('\n'),'text/csv')}
+const periodSel=(id,cur)=>`<select id="${id}"><option value="">All months</option>${months().map(m=>`<option value="${m}" ${m===cur?'selected':''}>${ml(m)}</option>`).join('')}</select>`;
+const seg=(name,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button type="button" class="${v===cur?'on':''}" data-rv="${name}:${v}">${l}</button>`).join('')}</div>`;
+const skuList=(id,prefer)=>{const sm=stockMap(),pf=new Set(prefer||[]);const its=DB.items.slice().sort((a,b)=>(pf.has(b.sku)-pf.has(a.sku)));return `<datalist id="${id}">${its.map(i=>`<option value="${esc(i.sku)}">${esc(i.name)} · ${esc(i.customer)} · stock ${q(sm[i.sku]?.close||0)}</option>`).join('')}</datalist>`};
+
+/* ---------- stock ---------- */
+const missPrice=(i,s)=>s.close>0&&!num(i.pp);
+R.stock=()=>{
+ const sm=stockMap(),oc=orderCalc(),pipe={};DB.orders.forEach(o=>{if(o.sku)pipe[o.sku]=(pipe[o.sku]||0)+oc[o.id].bal});
+ const custs=[...new Set(DB.items.map(i=>i.customer))].sort();
+ const nMiss=DB.items.filter(i=>missPrice(i,sm[i.sku])).length;
+ let rows=DB.items.filter(i=>(!ST.cust||i.customer===ST.cust)&&(!ST.search||(i.sku+' '+i.name).toLowerCase().includes(ST.search.toLowerCase()))&&(!ST.hide||sm[i.sku].close!==0)&&(!ST.miss||missPrice(i,sm[i.sku])));
+ rows=sorted('stock',rows,{sku:i=>i.sku,name:i=>i.name,cust:i=>i.customer,close:i=>sm[i.sku].close,open:i=>sm[i.sku].open,in:i=>sm[i.sku].in,out:i=>sm[i.sku].out,ord:i=>pipe[i.sku]||0,pp:i=>num(i.pp),sp:i=>num(i.sp),val:i=>Math.max(sm[i.sku].close,0)*num(i.pp)});
+ const T=k=>sum(rows,i=>sm[i.sku][k]);
+ const pin=(i,f)=>`<input class="pinp" type="number" step="0.01" min="0" data-pin="${esc(i.id)}:${f}" value="${num(i[f])||''}" placeholder="Add ₹">`;
+ return `<div class="bar"><h2>Stock sheet</h2><input id="srch" placeholder="Search SKU / item" value="${esc(ST.search)}"><select id="cust"><option value="">All customers</option>${custs.map(c=>`<option ${c===ST.cust?'selected':''}>${esc(c)}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="hide" ${ST.hide?'checked':''}> Hide 0 qty stock</label><button class="btn ${ST.miss?'p':''} ${nMiss&&!ST.miss?'d':''}" data-miss="1">Price missing (${nMiss})</button><button class="btn" data-csvt="#stockT:stock">Export CSV</button></div>
+ ${nMiss?`<div class="bad-banner">${nMiss} SKU${nMiss>1?'s have':' has'} stock but no purchase price (shown in red), so the stock value is understated. Type the price straight into the red cell and press Enter to save it.</div>`:''}
+ <p class="mut" style="margin:0 0 10px">Current stock = Opening (as on ${fd(openDate())}) + Inward − Dispatch. Click a column header to sort, or a row to see its ledger.</p>
+ <div class="scroll"><table id="stockT"><thead><tr>${th('stock','sku','SKU')}${th('stock','name','Item')}${th('stock','cust','Customer')}${th('stock','close','Current stock','n')}${th('stock','open','Opening','n')}${th('stock','in','Inward','n')}${th('stock','out','Dispatch','n')}${th('stock','ord','On order','n')}${th('stock','pp','Purchase ₹','n')}${th('stock','sp','Sale ₹','n')}${th('stock','val','Stock value','n')}</tr></thead><tbody>
+ ${rows.map(i=>{const s=sm[i.sku],mp=missPrice(i,s);return`<tr class="click ${mp?'miss':''}" data-led="${esc(i.sku)}"><td>${esc(i.sku)}</td><td>${esc(i.name)}</td><td>${esc(i.customer)}</td><td class="n cur ${s.close<0?'neg':''}"><b>${q(s.close)}</b></td><td class="n">${q(s.open)}</td><td class="n pos">${q(s.in)}</td><td class="n">${q(s.out)}</td><td class="n mut">${pipe[i.sku]?q(pipe[i.sku]):''}</td><td class="n">${mp?pin(i,'pp'):rt(i.pp)}</td><td class="n">${rt(i.sp)}</td><td class="n">${rs(Math.max(s.close,0)*num(i.pp))}</td></tr>`}).join('')||'<tr><td colspan="11" class="empty">No SKUs match this filter.</td></tr>'}
+ <tr class="tot"><td colspan="3">Total (${rows.length} SKUs)</td><td class="n">${q(T('close'))}</td><td class="n">${q(T('open'))}</td><td class="n">${q(T('in'))}</td><td class="n">${q(T('out'))}</td><td></td><td></td><td></td><td class="n">${rs(sum(rows,i=>Math.max(sm[i.sku].close,0)*num(i.pp)))}</td></tr></tbody></table></div>`;
+};
+AF.stock=()=>{$('#srch').oninput=e=>{ST.search=e.target.value;const p=e.target.selectionStart;render();const s=$('#srch');s.focus();s.setSelectionRange(p,p)};$('#cust').onchange=e=>{ST.cust=e.target.value;render()};$('#hide').onchange=e=>{ST.hide=e.target.checked;CFG.hide0=ST.hide;persist();render()};
+ $$('.pinp').forEach(inp=>{inp.onclick=e=>e.stopPropagation();const save=()=>{const[id,f]=inp.dataset.pin.split(':'),it=DB.items.find(x=>x.id===id),v=num(inp.value);if(!it||v===num(it[f]))return;it[f]=v;upd('items',[it]);toast(`${it.sku}: ${f==='pp'?'purchase':'sale'} price ₹${rt(v)} saved`);render()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};inp.onchange=save})};
+function ledger(sku){
+ const i=itemBySku()[sku]||{sku,name:''},od=openDate();
+ const tx=[...DB.inward.filter(w=>w.sku===sku).map(w=>({d:w.date,t:'Inward',p:w.vendor,r:w.inv,qi:num(w.qty),qo:0})),...DB.dispatch.filter(d=>d.sku===sku).map(d=>({d:d.date,t:'Dispatch',p:d.customer,r:d.inv,qi:0,qo:num(d.qty)}))].sort((a,b)=>a.d.localeCompare(b.d)||(a.t==='Inward'?-1:1));
+ let bal=num(i.open);
+ modal(`<h3>${esc(sku)} · ${esc(i.name)}</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Party</th><th>Invoice</th><th class="n">In</th><th class="n">Out</th><th class="n">Balance</th></tr></thead><tbody>
+ <tr><td>${fd(od)}</td><td colspan="5"><b>Opening stock</b></td><td class="n"><b>${q(bal)}</b></td></tr>
+ ${tx.map(x=>{const pre=x.d<od;if(!pre)bal+=x.qi-x.qo;return`<tr class="${pre?'mut':''}"><td>${fd(x.d)}</td><td><span class="chip ${x.t==='Inward'?'in':'out'}">${x.t}</span></td><td>${esc(x.p)}</td><td>${esc(x.r)}</td><td class="n">${x.qi?q(x.qi):''}</td><td class="n">${x.qo?q(x.qo):''}</td><td class="n ${bal<0?'neg':''}">${pre?'before opening':q(bal)}</td></tr>`}).join('')}</tbody></table></div><div class="foot"><button class="btn" data-close>Close</button></div>`);
+}
+
+/* ---------- inward register ---------- */
+function regToolbar(kind,label,partyOpts){const P=ST.party[kind];return `<div class="filters">${periodSel('mon',ST.month)}<select id="party"><option value="">All ${kind==='inward'?'vendors':'customers'}</option>${partyOpts.map(v=>`<option ${v===P?'selected':''}>${esc(v)}</option>`).join('')}</select><input id="srch" placeholder="Search invoice, SKU, item${kind==='dispatch'?', vehicle':''}" value="${esc(ST.search)}">
+ <span class="sp"></span>${seg(kind,ST.rv[kind],[['grp',kind==='inward'?'By invoice':'By vehicle / invoice'],['line','All lines']])}${ST.rv[kind]==='grp'?`<button class="btn s" data-tg="ALL:${kind}">${ST.open['ALL:'+kind]?'Collapse all':'Expand all'}</button>`:''}<button class="btn s" data-csvt="#regT:${kind}">Export CSV</button></div>`}
+R.inward=()=>{
+ const m=ST.month,s=ST.search.toLowerCase(),P=ST.party.inward,oc=DB.orders.reduce((a,o)=>(a[o.id]=o,a),{});
+ const rows=DB.inward.filter(w=>(!m||w.date.slice(0,7)===m)&&(!P||w.vendor===P)&&(!s||(w.vendor+' '+w.inv+' '+w.sku+' '+nameOf(w.sku)).toLowerCase().includes(s)));
+ const gm={};rows.forEach(w=>{(gm[gKeyIn(w)]=gm[gKeyIn(w)]||[]).push(w)});
+ let groups=Object.entries(gm).map(([k,ls])=>({k,ls,date:ls[0].date,party:ls[0].vendor,inv:ls[0].inv,q:sum(ls,w=>num(w.qty)),v:sum(ls,w=>num(w.qty)*num(w.rate)),noRate:ls.some(w=>!num(w.rate)),ord:ls.filter(w=>w.orderId).length}));
+ const def={k:'date',d:'d'};
+ groups=sorted('ing',groups,{date:g=>g.date+g.inv,party:g=>g.party,inv:g=>g.inv,n:g=>g.ls.length,q:g=>g.q,v:g=>g.v},def);
+ const lines=sorted('inl',rows,{date:w=>w.date+w.inv,party:w=>w.vendor,inv:w=>w.inv,sku:w=>w.sku,q:w=>num(w.qty),r:w=>num(w.rate),v:w=>num(w.qty)*num(w.rate)},def);
+ const all=ST.open['ALL:inward'],t=today(),todayN=new Set(DB.inward.filter(w=>w.date===t).map(gKeyIn)).size;
+ const ordTxt=w=>w.orderId&&oc[w.orderId]?esc(oc[w.orderId].item+' · '+q(oc[w.orderId].qty)):'';
+ const act=(w)=>`<td class="act"><button class="btn s" data-edit-in="${esc(w.id)}">Edit</button><button class="btn s" data-dup-in="${esc(w.id)}" title="Copy as new invoice">Copy</button><button class="btn s d" data-del-in="${esc(w.id)}" title="Delete invoice">✕</button></td>`;
+ const body=ST.rv.inward==='line'
+  ?`<thead><tr>${th('inl','date','Date','',def)}${th('inl','party','Vendor')}${th('inl','inv','Invoice')}${th('inl','sku','SKU')}<th>Product</th>${th('inl','q','Qty','n')}${th('inl','r','Rate','n')}${th('inl','v','Value','n')}<th>Against order</th><th class="act"></th></tr></thead><tbody>${lines.map(w=>`<tr><td>${fd(w.date)}</td><td>${esc(w.vendor)}</td><td>${esc(w.inv)}</td><td>${esc(w.sku)}</td><td>${esc(nameOf(w.sku))}</td><td class="n">${q(w.qty)}</td><td class="n ${num(w.rate)?'':'neg'}">${num(w.rate)?rt(w.rate):'no rate'}</td><td class="n">${rs(num(w.qty)*num(w.rate))}</td><td class="mut">${ordTxt(w)}</td>${act(w)}</tr>`).join('')}`
+  :`<thead><tr><th class="cw"></th>${th('ing','date','Date','',def)}${th('ing','party','Vendor')}${th('ing','inv','Invoice')}${th('ing','n','Items','n')}${th('ing','q','Qty','n')}${th('ing','v','Value','n')}<th>Status</th><th class="act"></th></tr></thead><tbody>${groups.map(g=>{const op=all||ST.open[g.k];return `<tr class="grp ${op?'open':''}" data-tg="${esc(g.k)}"><td class="cw"><span class="caret">${op?'▾':'▸'}</span></td><td>${fd(g.date)}</td><td><b>${esc(g.party)}</b></td><td>${esc(g.inv)||'<span class="mut">no invoice</span>'}</td><td class="n">${g.ls.length}</td><td class="n">${q(g.q)}</td><td class="n"><b>${rs(g.v)}</b></td><td>${g.noRate?'<span class="chip out">Rate missing</span>':g.ord?`<span class="chip in">${g.ord}/${g.ls.length} linked to order</span>`:'<span class="chip">Not linked</span>'}</td>${act(g.ls[0])}</tr>`+(op?g.ls.map(w=>`<tr class="sub skip"><td></td><td class="mut">${esc(w.sku)}</td><td colspan="2">${esc(nameOf(w.sku))}${w.orderId?`<div class="mut" style="font-size:12px">Order: ${ordTxt(w)}</div>`:''}</td><td class="n mut">@ ${num(w.rate)?rt(w.rate):'<span class="neg">no rate</span>'}</td><td class="n">${q(w.qty)}</td><td class="n">${rs(num(w.qty)*num(w.rate))}</td><td colspan="2"></td></tr>`).join(''):'')}).join('')}`;
+ return `<div class="bar"><h2>Inward register</h2><span class="mut">${todayN} invoice${todayN===1?'':'s'} entered today</span><button class="btn p" data-new="inward">+ New inward</button></div>
+ <div class="kpis"><div class="kpi"><span>Vendor invoices</span><b>${groups.length}</b><em>${rows.length} lines</em></div><div class="kpi"><span>Qty received</span><b>${q(sum(rows,w=>num(w.qty)))}</b><em>${new Set(rows.map(w=>w.sku)).size} SKUs</em></div><div class="kpi hl"><span>Purchase value</span><b>${rs(sum(rows,w=>num(w.qty)*num(w.rate)))}</b><em>${new Set(rows.map(w=>w.vendor)).size} vendors</em></div><div class="kpi"><span>Lines without rate</span><b class="${rows.some(w=>!num(w.rate))?'neg':''}">${rows.filter(w=>!num(w.rate)).length}</b><em>value understated</em></div></div>
+ ${regToolbar('inward','Vendor',[...new Set(DB.inward.map(w=>w.vendor))].sort())}
+ <div class="scroll"><table id="regT">${body||''}${(ST.rv.inward==='line'?lines:groups).length?'':'<tr><td colspan="10" class="empty">No inward entries for this filter.</td></tr>'}
+ <tr class="tot"><td colspan="${ST.rv.inward==='line'?5:5}">Total</td><td class="n">${q(sum(rows,w=>num(w.qty)))}</td>${ST.rv.inward==='line'?'<td></td>':''}<td class="n">${rs(sum(rows,w=>num(w.qty)*num(w.rate)))}</td><td colspan="2"></td></tr></tbody></table></div>`;
+};
+
+/* ---------- dispatch register ---------- */
+R.dispatch=()=>{
+ const m=ST.month,s=ST.search.toLowerCase(),P=ST.party.dispatch;
+ const rows=DB.dispatch.filter(d=>(!m||d.date.slice(0,7)===m)&&(!P||d.customer===P)&&(!s||(d.customer+' '+d.inv+' '+d.sku+' '+nameOf(d.sku)+' '+d.vehicle+' '+d.trip).toLowerCase().includes(s)));
+ const gm={};rows.forEach(d=>{(gm[gKeyOut(d)]=gm[gKeyOut(d)]||[]).push(d)});
+ const agg=ls=>{const x={s:0,p:0,l:0,u:0,pl:0,q:0};ls.forEach(d=>{const c=dc(d);x.s+=c.s;x.p+=c.p;x.l+=c.l;x.u+=c.u;x.pl+=c.pl;x.q+=num(d.qty)});return x};
+ let groups=Object.entries(gm).map(([k,ls])=>({k,ls,date:ls[0].date,party:[...new Set(ls.map(d=>d.customer))].join(', '),inv:[...new Set(ls.map(d=>d.inv))],veh:ls[0].vehicle||'',trip:ls[0].trip||'',fr:sum(ls,d=>num(d.tripFreight)),...agg(ls)}));
+ const def={k:'date',d:'d'};
+ groups=sorted('dg',groups,{date:g=>g.date+g.inv[0],party:g=>g.party,inv:g=>g.inv[0],q:g=>g.q,s:g=>g.s,l:g=>g.l+g.u,pl:g=>g.pl,mg:g=>g.s?g.pl/g.s:0},def);
+ const lines=sorted('dl',rows,{date:d=>d.date+d.inv,party:d=>d.customer,inv:d=>d.inv,sku:d=>d.sku,q:d=>num(d.qty),r:d=>num(d.rate),s:d=>dc(d).s,pl:d=>dc(d).pl},def);
+ const T=agg(rows),all=ST.open['ALL:dispatch'],t=today(),todayN=new Set(DB.dispatch.filter(d=>d.date===t).map(gKeyOut)).size;
+ const act=d=>`<td class="act"><button class="btn s" data-edit-out="${esc(d.id)}">Edit</button><button class="btn s" data-dup-out="${esc(d.id)}" title="Copy as new dispatch">Copy</button><button class="btn s d" data-del-out="${esc(d.id)}" title="Delete dispatch">✕</button></td>`;
+ const plc=v=>`class="n ${v<0?'neg':'pos'}"`;
+ const body=ST.rv.dispatch==='line'
+  ?`<thead><tr>${th('dl','date','Date','',def)}${th('dl','party','Customer')}${th('dl','inv','Invoice')}<th>Vehicle</th>${th('dl','sku','SKU')}<th>Product</th>${th('dl','q','Qty','n')}${th('dl','r','Rate','n')}${th('dl','s','Sales','n')}<th class="n">PP</th><th class="n">Purchase</th><th class="n">Logistics</th><th class="n">Unload</th>${th('dl','pl','P&amp;L','n')}<th class="act"></th></tr></thead><tbody>${lines.map(d=>{const c=dc(d);return`<tr><td>${fd(d.date)}</td><td>${esc(d.customer)}</td><td>${esc(d.inv)}</td><td class="mut">${esc(d.vehicle)}</td><td>${esc(d.sku)}</td><td>${esc(nameOf(d.sku))}</td><td class="n">${q(d.qty)}</td><td class="n">${rt(d.rate)}</td><td class="n">${rs(c.s)}</td><td class="n">${rt(d.pp)}</td><td class="n">${rs(c.p)}</td><td class="n">${rs(c.l)}</td><td class="n">${rs(c.u)}</td><td ${plc(c.pl)}>${rs(c.pl)}</td>${act(d)}</tr>`}).join('')}`
+  :`<thead><tr><th class="cw"></th>${th('dg','date','Date','',def)}${th('dg','party','Customer')}${th('dg','inv','Invoice(s)')}<th>Vehicle</th><th class="n">Items</th>${th('dg','q','Qty','n')}${th('dg','s','Sales','n')}<th class="n">Purchase</th>${th('dg','l','Freight + unload','n')}${th('dg','pl','P&amp;L','n')}${th('dg','mg','Margin','n')}<th class="act"></th></tr></thead><tbody>${groups.map(g=>{const op=all||ST.open[g.k];const frBad=g.fr&&Math.abs(g.fr-g.l)>0.5;return `<tr class="grp ${op?'open':''}" data-tg="${esc(g.k)}"><td class="cw"><span class="caret">${op?'▾':'▸'}</span></td><td>${fd(g.date)}</td><td><b>${esc(g.party)}</b></td><td>${esc(g.inv.join(', '))}${g.inv.length>1?` <span class="chip">${g.inv.length} invoices</span>`:''}</td><td class="mut">${esc(g.veh)||(g.trip?'shared vehicle':'')}</td><td class="n">${g.ls.length}</td><td class="n">${q(g.q)}</td><td class="n">${rs(g.s)}</td><td class="n">${rs(g.p)}</td><td class="n">${rs(g.l+g.u)}${frBad?' <span class="chip out" title="Freight not fully split">!</span>':''}</td><td ${plc(g.pl)}><b>${rs(g.pl)}</b></td><td class="n ${g.pl<0?'neg':''}">${pct(g.pl,g.s)}</td>${act(g.ls[0])}</tr>`+(op?g.ls.map(d=>{const c=dc(d);return `<tr class="sub skip"><td></td><td class="mut">${esc(d.sku)}</td><td colspan="2">${esc(nameOf(d.sku))}<div class="mut" style="font-size:12px">Inv ${esc(d.inv)} · sale ₹${rt(d.rate)} · cost ₹${rt(d.pp)}</div></td><td></td><td></td><td class="n">${q(d.qty)}</td><td class="n">${rs(c.s)}</td><td class="n">${rs(c.p)}</td><td class="n">${rs(c.l+c.u)}</td><td ${plc(c.pl)}>${rs(c.pl)}</td><td class="n">${pct(c.pl,c.s)}</td><td></td></tr>`}).join(''):'')}).join('')}`;
+ const tot=ST.rv.dispatch==='line'?`<tr class="tot"><td colspan="6">Total</td><td class="n">${q(T.q)}</td><td></td><td class="n">${rs(T.s)}</td><td></td><td class="n">${rs(T.p)}</td><td class="n">${rs(T.l)}</td><td class="n">${rs(T.u)}</td><td class="n">${rs(T.pl)}</td><td class="act"></td></tr>`
+  :`<tr class="tot"><td colspan="6">Total · ${groups.length} dispatches</td><td class="n">${q(T.q)}</td><td class="n">${rs(T.s)}</td><td class="n">${rs(T.p)}</td><td class="n">${rs(T.l+T.u)}</td><td class="n">${rs(T.pl)}</td><td class="n">${pct(T.pl,T.s)}</td><td class="act"></td></tr>`;
+ return `<div class="bar"><h2>Dispatch register</h2><span class="mut">${todayN} dispatch${todayN===1?'':'es'} entered today</span><button class="btn p" data-new="dispatch">+ New dispatch</button></div>
+ <div class="kpis"><div class="kpi"><span>Dispatches</span><b>${groups.length}</b><em>${new Set(rows.map(d=>d.inv)).size} invoices · ${rows.length} lines</em></div><div class="kpi"><span>Qty dispatched</span><b>${q(T.q)}</b><em>${new Set(rows.map(d=>d.sku)).size} SKUs</em></div><div class="kpi"><span>Sales value</span><b>${rs(T.s)}</b><em>Purchase ${rs(T.p)}</em></div><div class="kpi"><span>Freight + unloading</span><b>${rs(T.l+T.u)}</b><em>${pct(T.l+T.u,T.s)} of sales</em></div><div class="kpi hl"><span>P&amp;L</span><b>${rs(T.pl)}</b><em>Margin ${pct(T.pl,T.s)}</em></div></div>
+ ${regToolbar('dispatch','Customer',[...new Set(DB.dispatch.map(d=>d.customer))].sort())}
+ <div class="scroll"><table id="regT">${body}${(ST.rv.dispatch==='line'?lines:groups).length?'':'<tr><td colspan="15" class="empty">No dispatches for this filter.</td></tr>'}${tot}</tbody></table></div>`;
+};
+AF.inward=AF.dispatch=()=>{$('#mon').onchange=e=>{ST.month=e.target.value;render()};$('#party').onchange=e=>{ST.party[view]=e.target.value;render()};$('#srch').oninput=e=>{ST.search=e.target.value;const p=e.target.selectionStart;render();const x=$('#srch');x.focus();x.setSelectionRange(p,p)}};
+
+/* ---------- entry form helpers ---------- */
+function formKeys(addLine,lastCls){$('#dlg').onkeydown=e=>{
+ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#save').click();return}
+ if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+ const tr=e.target.closest('#ln tr');e.preventDefault();
+ if(tr&&e.target.classList.contains(lastCls)&&tr===$('#ln').lastElementChild){addLine();return}
+ const f=[...$('#dlg').querySelectorAll('input:not([type=hidden]):not([readonly]),select')].filter(x=>x.offsetParent),i=f.indexOf(e.target);if(i>=0&&f[i+1])f[i+1].focus()}}
+const nameStock=(sku,sm,extra='')=>{const it=itemBySku()[sku];if(!sku)return '';if(!it)return '<span class="neg">Unknown SKU – add it in Item Master</span>';return `${esc(it.name)}<div class="mut" style="font-size:11.5px">Stock ${q(sm[sku]?.close||0)}${extra}</div>`};
+
+/* ---------- inward form ---------- */
+function inwardForm(id,dup,keep){
+ const base=id?DB.inward.find(w=>w.id===id):null;
+ const grp0=base?DB.inward.filter(w=>gKeyIn(w)===gKeyIn(base)):[];
+ const grp=dup?[]:grp0,seed=dup?grp0.map(w=>({...w,id:'',orderId:''})):grp0;
+ const h=dup?{date:today(),vendor:base.vendor,inv:''}:(base&&!dup?base:{date:(keep&&keep.date)||today(),vendor:(keep&&keep.vendor)||'',inv:''});
+ const sm=stockMap();
+ modal(`<h3>${dup?'Copy inward as new invoice':base?'Edit inward':'New inward'} <span class="mut" style="font-weight:500;font-size:13px">· vendor invoice</span></h3>${skuList('skul')}${partyList('venl',vendors())}
+ <div class="fg"><label>Inward date<input type="date" id="fDate" value="${esc(h.date)}"></label><label>Vendor<input id="fParty" list="venl" value="${esc(h.vendor)}" placeholder="Pick or type vendor"></label><label>Vendor invoice no.<input id="fInv" value="${esc(h.inv)}" placeholder="e.g. 181/26-27"></label></div>
+ <div class="scroll"><table class="lines"><thead><tr><th style="width:34px">#</th><th style="min-width:140px">SKU</th><th style="min-width:230px">Product</th><th>Qty</th><th>Rate ₹</th><th class="n">Value</th><th style="min-width:200px">Against order</th><th>Remarks</th><th></th></tr></thead><tbody id="ln"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button class="btn s" id="addL">+ Add line</button><span class="kbd">Enter moves to the next box · Enter on the last box adds a line · Ctrl+Enter saves</span></div>
+ <div id="chk"></div>
+ <div class="foot"><span id="ftot"></span>${base&&!dup?'<button class="btn d" id="delG">Delete invoice</button>':''}<button class="btn" data-close>Cancel</button>${base&&!dup?'':'<button class="btn" id="saveN">Save &amp; new</button>'}<button class="btn p" id="save">Save inward</button></div>`);
+ const L=$('#ln');
+ const ordOpts=(sku,sel)=>{const oc=orderCalc(),v=$('#fParty').value.trim().toLowerCase();const os=DB.orders.filter(o=>o.sku===sku&&o.vendor&&(oc[o.id].bal>0||o.id===sel)).sort((a,b)=>(b.vendor.toLowerCase()===v)-(a.vendor.toLowerCase()===v));
+  return `<option value="">— not linked —</option>`+os.map(o=>`<option value="${esc(o.id)}" ${o.id===sel?'selected':''}>${esc(o.vendor)} · ${fd(o.odate)||'no date'} · bal ${q(oc[o.id].bal)}</option>`).join('')};
+ const num0=()=>[...L.rows].forEach((tr,i)=>tr.cells[0].textContent=i+1);
+ const addLine=(w,focus=true)=>{w=w||{id:'',sku:'',qty:'',rate:'',orderId:'',remark:''};const tr=document.createElement('tr');tr.dataset.id=w.id;
+  tr.innerHTML=`<td class="mut"></td><td><input list="skul" class="lSku" value="${esc(w.sku)}" placeholder="SKU or name"></td><td class="lName">${nameStock(w.sku,sm)}</td><td><input type="number" class="lQty" value="${esc(w.qty)}"></td><td><input type="number" step="0.01" class="lRate" value="${esc(w.rate)}"></td><td class="n lVal"></td><td><select class="lOrd">${ordOpts(w.sku,w.orderId)}</select></td><td><input class="lRem" value="${esc(w.remark)}"></td><td><button class="btn s d lDel" title="Remove line" type="button">✕</button></td>`;L.appendChild(tr);num0();calc();if(focus)tr.querySelector('.lSku').focus()};
+ const calc=()=>{let t=0,tq=0,n=0;[...L.rows].forEach(tr=>{const qv=num(tr.querySelector('.lQty').value),v=qv*num(tr.querySelector('.lRate').value);t+=v;tq+=qv;if(tr.querySelector('.lSku').value)n++;tr.querySelector('.lVal').textContent=rs(v)});$('#ftot').innerHTML=`<b>${n}</b> item${n===1?'':'s'} · <b>${q(tq)}</b> qty · <b>${rs(t)}</b>`;
+  const inv=$('#fInv').value.trim(),ven=$('#fParty').value.trim(),dupInv=inv&&DB.inward.some(w=>w.inv===inv&&w.vendor===ven&&!grp.some(g=>g.id===w.id));
+  const noRate=[...L.rows].some(tr=>tr.querySelector('.lSku').value&&!num(tr.querySelector('.lRate').value));
+  $('#chk').innerHTML=(dupInv?`<div class="bad-banner">Invoice ${esc(inv)} from ${esc(ven)} is already entered. Check it isn't a duplicate.</div>`:'')+(noRate?'<div class="bad-banner">Some lines have no rate, so the purchase value will be understated.</div>':'')};
+ const fill=tr=>{const sku=tr.querySelector('.lSku').value.trim(),it=itemBySku()[sku],ven=$('#fParty').value.trim();const lr=it?lastRate(DB.inward,sku,'vendor',ven,'rate'):0;
+  tr.querySelector('.lName').innerHTML=nameStock(sku,sm,lr?` · last rate ₹${rt(lr)}`:'');if(it&&!tr.querySelector('.lRate').value)tr.querySelector('.lRate').value=lr||it.pp||'';
+  const sel=tr.querySelector('.lOrd');sel.innerHTML=ordOpts(sku,'');if(sel.options.length>1)sel.selectedIndex=1};
+ L.addEventListener('input',e=>{const tr=e.target.closest('tr');if(e.target.classList.contains('lSku'))fill(tr);calc()});
+ L.addEventListener('click',e=>{if(e.target.classList.contains('lDel')){e.target.closest('tr').remove();if(!L.rows.length)addLine();num0();calc()}});
+ ['#fInv','#fParty'].forEach(s=>$(s).addEventListener('input',calc));
+ (seed.length?seed:[null,null,null]).forEach(w=>addLine(w,false));$('#addL').onclick=()=>addLine();formKeys(addLine,'lRem');
+ if(!h.vendor)$('#fParty').focus();else if(!h.inv)$('#fInv').focus();
+ if(base&&!dup)$('#delG').onclick=()=>ask('Delete all '+grp.length+' lines of invoice '+(base.inv||'')+'?',()=>{delInward(base.id);close()});
+ const save=(again)=>{
+  const date=$('#fDate').value,vendor=$('#fParty').value.trim(),inv=$('#fInv').value.trim();if(!date||!vendor)return toast('Date and vendor are required');
+  const ib=itemBySku(),recs=[];let bad='';
+  [...L.rows].forEach(tr=>{const sku=tr.querySelector('.lSku').value.trim(),qty=num(tr.querySelector('.lQty').value);if(!sku&&!qty)return;if(!ib[sku])bad=sku||'(blank SKU)';else if(!qty)bad=bad||sku+' has no qty';
+   recs.push({id:tr.dataset.id||uid('N'),date,vendor,inv,sku,qty,rate:num(tr.querySelector('.lRate').value),orderId:tr.querySelector('.lOrd').value,remark:tr.querySelector('.lRem').value.trim()})});
+  if(bad)return toast('Check line: '+bad);if(!recs.length)return toast('Add at least one line');
+  const gone=grp.filter(g=>!recs.some(r=>r.id===g.id));if(gone.length)upd('inward',gone.map(g=>g.id),1);
+  upd('inward',recs);touchItems([...recs,...grp].map(r=>r.sku));touchOrders([...recs,...grp].map(r=>r.orderId));
+  if(!(DB.vendors||[]).includes(vendor))(DB.vendors=DB.vendors||[]).push(vendor);
+  ST.open[gKeyIn(recs[0])]=1;render();toast(`Inward saved · ${recs.length} line${recs.length>1?'s':''} · stock updated`);
+  if(again)inwardForm(null,false,{date});else close()};
+ $('#save').onclick=()=>save(false);if($('#saveN'))$('#saveN').onclick=()=>save(true);
+}
+function delInward(id){const b=DB.inward.find(w=>w.id===id);if(!b)return;const grp=DB.inward.filter(w=>gKeyIn(w)===gKeyIn(b));upd('inward',grp.map(g=>g.id),1);touchItems(grp.map(g=>g.sku));touchOrders(grp.map(g=>g.orderId));render();toast('Inward deleted')}
+
+/* ---------- dispatch form ---------- */
+function dispatchForm(id,dup,keep){
+ const base=id?DB.dispatch.find(d=>d.id===id):null;
+ const grp0=base?DB.dispatch.filter(d=>gKeyOut(d)===gKeyOut(base)):[];
+ const grp=dup?[]:grp0,seed=dup?grp0.map(d=>({...d,id:'',inv:''})):grp0;
+ const h=dup?{date:today(),customer:base.customer,vehicle:'',transporter:base.transporter,trip:''}:(base||{date:(keep&&keep.date)||today(),customer:'',vehicle:'',transporter:'',trip:''});
+ const fr=dup?0:sum(grp,g=>num(g.tripFreight)),sm=stockMap();
+ const custSkus=c=>[...new Set(DB.dispatch.filter(d=>d.customer===c).map(d=>d.sku))];
+ modal(`<h3>${dup?'Copy dispatch':base?'Edit dispatch':'New dispatch'} <span class="mut" style="font-weight:500;font-size:13px">· one vehicle, one or more invoices</span></h3><span id="dlwrap">${skuList('skul',custSkus(h.customer))}</span>${partyList('cusl',customers())}
+ <div class="fg"><label>Dispatch date<input type="date" id="fDate" value="${esc(h.date)}"></label><label>Customer<input id="fParty" list="cusl" value="${esc(h.customer)}" placeholder="Pick or type customer"></label><label>Invoice no.<input id="fInv" value="${esc(base&&!dup?base.inv:'')}" placeholder="Fills every line"></label><label>Vehicle no.<input id="fVeh" value="${esc(h.vehicle)}" placeholder="KA01AB1234"></label><label>Transporter<input id="fTr" list="trl" value="${esc(h.transporter)}"></label><label>Vehicle freight total ₹<input type="number" id="fFr" value="${fr||''}" placeholder="Full vehicle cost"></label><label>Unloading total ₹<input type="number" id="fUn" value=""></label></div>
+ ${partyList('trl',DB.dispatch.map(d=>d.transporter))}
+ <div class="scroll"><table class="lines"><thead><tr><th style="width:34px">#</th><th style="min-width:110px">Invoice</th><th style="min-width:120px">SKU</th><th style="min-width:200px">Product</th><th>Qty</th><th>Sale rate</th><th>Purchase rate</th><th>Logistics</th><th>Unloading</th><th class="n">Sales</th><th class="n">P&amp;L</th><th></th></tr></thead><tbody id="ln"></tbody></table></div>
+ <div class="bar" style="margin-top:10px"><button class="btn s" id="addL">+ Add line</button><button class="btn s" id="spV">Split freight by value</button><button class="btn s" id="spQ">Split freight by qty</button><span class="kbd">Enter moves on · Enter on Unloading adds a line · Ctrl+Enter saves</span></div>
+ <div id="chk"></div>
+ <div class="foot"><span id="ftot"></span>${base&&!dup?'<button class="btn d" id="delG">Delete dispatch</button>':''}<button class="btn" data-close>Cancel</button>${base&&!dup?'':'<button class="btn" id="saveN">Save &amp; new</button>'}<button class="btn p" id="save">Save dispatch</button></div>`);
+ const L=$('#ln');
+ const num0=()=>[...L.rows].forEach((tr,i)=>tr.cells[0].textContent=i+1);
+ const addLine=(d,focus=true)=>{d=d||{id:'',inv:$('#fInv').value,sku:'',qty:'',rate:'',pp:'',logi:'',unload:''};const tr=document.createElement('tr');tr.dataset.id=d.id;
+  tr.innerHTML=`<td class="mut"></td><td><input class="lInv" value="${esc(d.inv)}"></td><td><input list="skul" class="lSku" value="${esc(d.sku)}" placeholder="SKU or name"></td><td class="lName">${nameStock(d.sku,sm)}</td><td><input type="number" class="lQty" value="${esc(d.qty)}"></td><td><input type="number" step="0.01" class="lRate" value="${esc(d.rate)}"></td><td><input type="number" step="0.01" class="lPP" value="${esc(d.pp)}"></td><td><input type="number" class="lLog" value="${esc(d.logi)}"></td><td><input type="number" class="lUn" value="${esc(d.unload)}"></td><td class="n lS"></td><td class="n lP"></td><td><button class="btn s d lDel" type="button">✕</button></td>`;
+  if(!d.inv)tr.querySelector('.lInv').dataset.auto=1;L.appendChild(tr);num0();calc();if(focus)tr.querySelector('.lSku').focus()};
+ const get=tr=>({inv:tr.querySelector('.lInv').value.trim(),sku:tr.querySelector('.lSku').value.trim(),qty:num(tr.querySelector('.lQty').value),rate:num(tr.querySelector('.lRate').value),pp:num(tr.querySelector('.lPP').value),logi:num(tr.querySelector('.lLog').value),unload:num(tr.querySelector('.lUn').value)});
+ const calc=()=>{let S=0,P=0,Lg=0,U=0,Q=0,warn=[],loss=[],n=0;const used={};[...L.rows].forEach(tr=>{const d=get(tr),c=dc(d);S+=c.s;P+=c.pl;Lg+=c.l;U+=c.u;Q+=d.qty;if(d.sku)n++;tr.querySelector('.lS').textContent=rs(c.s);const pe=tr.querySelector('.lP');pe.textContent=rs(c.pl);pe.className='n lP '+(c.pl<0?'neg':'pos');
+   if(d.sku){used[d.sku]=(used[d.sku]||0)+d.qty;const av=(sm[d.sku]?.close||0)+sum(grp.filter(g=>g.sku===d.sku),g=>num(g.qty));if(used[d.sku]>av)warn.push(d.sku+' (stock '+q(av)+')');if(d.qty&&d.rate&&d.pp&&d.rate<d.pp)loss.push(d.sku)}});
+  $('#ftot').innerHTML=`<b>${n}</b> item${n===1?'':'s'} · <b>${q(Q)}</b> qty · Sales <b>${rs(S)}</b> · P&amp;L <b class="${P<0?'neg':'pos'}">${rs(P)}</b> <span class="mut">(${pct(P,S)})</span>`;
+  const fr=num($('#fFr').value),un=num($('#fUn').value);let h='';
+  if(fr&&Math.abs(fr-Lg)>0.5)h+=`<div class="bad-banner">Logistics lines add up to ${rs(Lg)} but the vehicle freight is ${rs(fr)}, a difference of ${rs(fr-Lg)}. Use a split button or adjust by hand.</div>`;else if(fr)h+=`<div class="ok-banner">Freight fully split: ${rs(Lg)} = vehicle freight ✓</div>`;
+  if(un&&Math.abs(un-U)>0.5)h+=`<div class="bad-banner">Unloading lines add up to ${rs(U)} but the total is ${rs(un)}.</div>`;
+  if(warn.length)h+=`<div class="bad-banner">More than stock in hand: ${esc(warn.join(', '))}. Saving will make stock negative.</div>`;
+  if(loss.length)h+=`<div class="bad-banner">Sale rate is below purchase rate for ${esc(loss.join(', '))}.</div>`;
+  const ids=grp.map(g=>g.id),invs=[...new Set([...L.rows].map(tr=>get(tr).inv).filter(Boolean))].filter(i=>DB.dispatch.some(d=>d.inv===i&&!ids.includes(d.id)));
+  if(invs.length)h+=`<div class="bad-banner">Invoice ${esc(invs.join(', '))} is already in the register. Check it isn't a duplicate.</div>`;$('#chk').innerHTML=h};
+ const fill=tr=>{const sku=tr.querySelector('.lSku').value.trim(),it=itemBySku()[sku],c=$('#fParty').value.trim();const lr=it?lastRate(DB.dispatch,sku,'customer',c,'rate'):0;
+  tr.querySelector('.lName').innerHTML=nameStock(sku,sm,lr?` · last sold ₹${rt(lr)}`:'');if(it){if(!tr.querySelector('.lRate').value)tr.querySelector('.lRate').value=lr||it.sp||'';if(!tr.querySelector('.lPP').value)tr.querySelector('.lPP').value=it.pp||lastRate(DB.inward,sku,null,null,'rate')||''}};
+ L.addEventListener('input',e=>{const tr=e.target.closest('tr');if(e.target.classList.contains('lSku'))fill(tr);if(e.target.classList.contains('lInv'))delete e.target.dataset.auto;calc()});
+ L.addEventListener('click',e=>{if(e.target.classList.contains('lDel')){e.target.closest('tr').remove();if(!L.rows.length)addLine();num0();calc()}});
+ ['#fFr','#fUn'].forEach(s=>$(s).oninput=calc);
+ $('#fParty').addEventListener('change',e=>{$('#dlwrap').innerHTML=skuList('skul',custSkus(e.target.value.trim()))});
+ $('#fInv').oninput=e=>{[...L.rows].forEach(tr=>{const i=tr.querySelector('.lInv');if(!i.value||i.dataset.auto){i.value=e.target.value;i.dataset.auto=1}});calc()};
+ const split=(by)=>{const rows=[...L.rows].filter(tr=>get(tr).sku),w=rows.map(tr=>{const d=get(tr);return by==='v'?d.qty*d.rate:d.qty}),tw=sum(w,x=>x);if(!tw)return toast('Enter qty and rate first');
+  [['#fFr','.lLog'],['#fUn','.lUn']].forEach(([f,c])=>{const T=num($(f).value);if(!T)return;let acc=0;rows.forEach((tr,i)=>{const v=i===rows.length-1?T-acc:Math.round(T*w[i]/tw);acc+=v;tr.querySelector(c).value=v})});calc()};
+ $('#spV').onclick=()=>split('v');$('#spQ').onclick=()=>split('q');
+ (seed.length?seed:[null,null]).forEach(d=>addLine(d,false));$('#addL').onclick=()=>addLine();formKeys(addLine,'lUn');
+ if(!h.customer)$('#fParty').focus();else $('#fInv').focus();
+ if(base&&!dup)$('#delG').onclick=()=>ask('Delete all '+grp.length+' lines of this dispatch?',()=>{delDispatch(base.id);close()});
+ const save=(again)=>{
+  const date=$('#fDate').value,customer=$('#fParty').value.trim();if(!date||!customer)return toast('Date and customer are required');
+  const ib=itemBySku(),fr=num($('#fFr').value),hi=$('#fInv').value.trim(),rows=[...L.rows].map(tr=>({tr,d:get(tr)})).filter(x=>x.d.sku||x.d.qty);rows.forEach(x=>{if(!x.d.inv)x.d.inv=hi});
+  if(!rows.length)return toast('Add at least one line');const bad=rows.find(x=>!ib[x.d.sku]||!x.d.qty||!x.d.inv);if(bad)return toast('Check line '+(bad.d.sku||'')+': SKU must exist, qty > 0, invoice no. required');
+  const trip=(base&&!dup&&base.trip)||(rows.length>1||fr?'T'+date.replace(/-/g,'').slice(2)+'-'+Math.random().toString(36).slice(2,5).toUpperCase():'');
+  const recs=rows.map((x,i)=>({id:x.tr.dataset.id||uid('D'),date,customer,...x.d,vehicle:$('#fVeh').value.trim(),transporter:$('#fTr').value.trim(),trip,tripFreight:i===0?fr:0,remark:''}));
+  const gone=grp.filter(g=>!recs.some(r=>r.id===g.id));if(gone.length)upd('dispatch',gone.map(g=>g.id),1);
+  upd('dispatch',recs);touchItems([...recs,...grp].map(r=>r.sku));
+  const chg=[];recs.forEach(r=>{const it=ib[r.sku];if(it&&r.rate&&num(it.sp)!==r.rate){it.sp=r.rate;chg.push(it)}});if(chg.length)upd('items',chg);
+  if(!(DB.customers||[]).includes(customer))(DB.customers=DB.customers||[]).push(customer);
+  ST.open[gKeyOut(recs[0])]=1;render();toast(`Dispatch saved · ${recs.length} line${recs.length>1?'s':''} · stock reduced`);
+  if(again)dispatchForm(null,false,{date});else close()};
+ $('#save').onclick=()=>save(false);if($('#saveN'))$('#saveN').onclick=()=>save(true);
+}
+function delDispatch(id){const b=DB.dispatch.find(d=>d.id===id);if(!b)return;const grp=DB.dispatch.filter(d=>gKeyOut(d)===gKeyOut(b));upd('dispatch',grp.map(g=>g.id),1);touchItems(grp.map(g=>g.sku));render();toast('Dispatch deleted')}
+
+/* ---------- P&L ---------- */
+R.pnl=()=>{
+ const ms=months().filter(m=>DB.dispatch.some(d=>d.date.slice(0,7)===m));if(ST.pm===undefined)ST.pm=ms[0]||'';const cur=ST.pm;
+ const rows=DB.dispatch.filter(d=>!cur||d.date.slice(0,7)===cur),ib=itemBySku();
+ const agg=(rs_,key)=>{const m={};rs_.forEach(d=>{const k=key(d),c=dc(d),x=m[k]=m[k]||{k,q:0,s:0,p:0,l:0,u:0,pl:0,n:0,inv:new Set(),ls:[]};x.q+=num(d.qty);x.s+=c.s;x.p+=c.p;x.l+=c.l;x.u+=c.u;x.pl+=c.pl;x.n++;x.inv.add(d.inv);x.ls.push(d)});return Object.values(m)};
+ const T=agg(rows,()=>'all')[0]||{q:0,s:0,p:0,l:0,u:0,pl:0,n:0,inv:new Set()};const gm=T.s-T.p;
+ const bym=agg(DB.dispatch,d=>d.date.slice(0,7)).sort((a,b)=>b.k.localeCompare(a.k));
+ const bys=agg(rows,d=>d.sku),byc=agg(rows,d=>d.customer),byt=agg(rows,gKeyOut);
+ const sk=k=>sum(bys,x=>x[k]),match=['s','p','l','u','pl'].every(k=>Math.abs(sk(k)-T[k])<0.01);
+ const lossN=rows.filter(d=>dc(d).pl<0).length,label=cur?ml(cur):'All months';
+ const mg=(x)=>`<td class="n ${x.pl<0?'neg':''}">${pct(x.pl,x.s)}</td>`,plc=x=>`<td class="n ${x.pl<0?'neg':'pos'}"><b>${rs(x.pl)}</b></td>`;
+ const share=(x,tot)=>{const w=tot>0?Math.max(0,x.pl)/tot*100:0;return `<td><div class="share"><i style="width:${Math.min(w,100)}%"></i></div></td>`};
+ const posTot=sum(bys,x=>Math.max(0,x.pl)),posTotC=sum(byc,x=>Math.max(0,x.pl));
+ const G={s:x=>x.s,p:x=>x.p,l:x=>x.l,u:x=>x.u,pl:x=>x.pl,mg:x=>x.s?x.pl/x.s:-1e9,q:x=>x.q,k:x=>String(x.k)};
+ const def={k:'pl',d:'d'};let tbl='';const tab=ST.pt;
+ if(tab==='sku'){const r=sorted('psku',bys,{...G,name:x=>ib[x.k]?.name||'',as:x=>x.q?x.s/x.q:0,ac:x=>x.q?x.p/x.q:0,um:x=>x.q?x.pl/x.q:0},def);
+  tbl=`<thead><tr>${th('psku','k','SKU')}${th('psku','name','Product')}<th>Brand</th>${th('psku','q','Qty','n')}${th('psku','as','Avg sale ₹','n')}${th('psku','ac','Avg cost ₹','n')}${th('psku','um','Profit / unit','n')}${th('psku','s','Sales','n')}${th('psku','p','Purchase','n')}${th('psku','l','Logistics','n')}${th('psku','u','Unloading','n')}${th('psku','pl','P&amp;L','n',def)}${th('psku','mg','Margin','n')}<th style="min-width:110px">Share of profit</th></tr></thead><tbody>
+  ${r.map(x=>`<tr class="${x.pl<0?'lossrow':''}"><td>${esc(x.k)}</td><td>${esc(ib[x.k]?.name||'')}</td><td class="mut">${esc(ib[x.k]?.customer||'')}</td><td class="n">${q(x.q)}</td><td class="n">${rt(x.q?x.s/x.q:0)}</td><td class="n">${rt(x.q?x.p/x.q:0)}</td><td class="n ${x.pl<0?'neg':''}">${rt(x.q?x.pl/x.q:0)}</td><td class="n">${rs(x.s)}</td><td class="n">${rs(x.p)}</td><td class="n">${rs(x.l)}</td><td class="n">${rs(x.u)}</td>${plc(x)}${mg(x)}${share(x,posTot)}</tr>`).join('')}
+  <tr class="tot"><td colspan="3">Total · ${r.length} SKUs</td><td class="n">${q(T.q)}</td><td></td><td></td><td></td><td class="n">${rs(T.s)}</td><td class="n">${rs(T.p)}</td><td class="n">${rs(T.l)}</td><td class="n">${rs(T.u)}</td><td class="n">${rs(T.pl)}</td><td class="n">${pct(T.pl,T.s)}</td><td></td></tr>`}
+ else if(tab==='cust'){const r=sorted('pcus',byc,{...G,n:x=>x.inv.size},def),allO=ST.open['ALL:pcust'];
+  const subs=x=>sorted('pcus',agg(x.ls,d=>d.sku),{...G,n:y=>y.inv.size},def).map(y=>`<tr class="sub ${y.pl<0?'lossrow':''}"><td></td><td><span class="mut">${esc(y.k)}</span> ${esc(ib[y.k]?.name||'')}<div class="mut" style="font-size:12px">Avg sale ₹${rt(y.q?y.s/y.q:0)} · cost ₹${rt(y.q?y.p/y.q:0)} · profit/unit ₹${rt(y.q?y.pl/y.q:0)}</div></td><td class="n">${y.inv.size}</td><td class="n">${q(y.q)}</td><td class="n">${rs(y.s)}</td><td class="n">${rs(y.p)}</td><td class="n">${rs(y.l)}</td><td class="n">${rs(y.u)}</td><td class="n">${pct(y.l+y.u,y.s)}</td>${plc(y)}${mg(y)}<td>${x.pl>0&&y.pl>0?`<div class="share"><i style="width:${Math.min(y.pl/x.pl*100,100)}%"></i></div>`:''}</td></tr>`).join('');
+  tbl=`<thead><tr><th class="cw"></th>${th('pcus','k','Customer / SKU')}${th('pcus','n','Invoices','n')}${th('pcus','q','Qty','n')}${th('pcus','s','Sales','n')}${th('pcus','p','Purchase','n')}${th('pcus','l','Logistics','n')}${th('pcus','u','Unloading','n')}<th class="n">Freight %</th>${th('pcus','pl','P&amp;L','n',def)}${th('pcus','mg','Margin','n')}<th style="min-width:110px">Share of profit</th></tr></thead><tbody>
+  ${r.map(x=>{const op=allO||ST.open['PC:'+x.k];return `<tr class="grp ${op?'open':''} ${x.pl<0?'lossrow':''}" data-tg="PC:${esc(x.k)}"><td class="cw"><span class="caret">${op?'▾':'▸'}</span></td><td><b>${esc(x.k)}</b> <span class="chip">${new Set(x.ls.map(d=>d.sku)).size} SKUs</span></td><td class="n">${x.inv.size}</td><td class="n">${q(x.q)}</td><td class="n">${rs(x.s)}</td><td class="n">${rs(x.p)}</td><td class="n">${rs(x.l)}</td><td class="n">${rs(x.u)}</td><td class="n">${pct(x.l+x.u,x.s)}</td>${plc(x)}${mg(x)}${share(x,posTotC)}</tr>`+(op?subs(x):'')}).join('')}
+  <tr class="tot"><td></td><td>Total · ${r.length} customers</td><td class="n">${T.inv.size}</td><td class="n">${q(T.q)}</td><td class="n">${rs(T.s)}</td><td class="n">${rs(T.p)}</td><td class="n">${rs(T.l)}</td><td class="n">${rs(T.u)}</td><td class="n">${pct(T.l+T.u,T.s)}</td><td class="n">${rs(T.pl)}</td><td class="n">${pct(T.pl,T.s)}</td><td></td></tr>`}
+ else if(tab==='trip'){const r=sorted('ptrip',byt,{...G,date:x=>x.ls[0].date,fp:x=>x.s?(x.l+x.u)/x.s:0},{k:'date',d:'d'});
+  tbl=`<thead><tr>${th('ptrip','date','Date','',{k:'date',d:'d'})}<th>Customer</th><th>Invoice(s)</th><th>Vehicle</th><th class="n">Items</th>${th('ptrip','q','Qty','n')}${th('ptrip','s','Sales','n')}${th('ptrip','p','Purchase','n')}${th('ptrip','l','Logistics','n')}${th('ptrip','u','Unloading','n')}${th('ptrip','fp','Freight %','n')}${th('ptrip','pl','P&amp;L','n')}${th('ptrip','mg','Margin','n')}<th class="act"></th></tr></thead><tbody>
+  ${r.map(x=>{const d0=x.ls[0],fp=x.s?(x.l+x.u)/x.s*100:0;return `<tr class="${x.pl<0?'lossrow':''}"><td>${fd(d0.date)}</td><td>${esc([...new Set(x.ls.map(d=>d.customer))].join(', '))}</td><td>${esc([...x.inv].join(', '))}</td><td class="mut">${esc(d0.vehicle)}</td><td class="n">${x.n}</td><td class="n">${q(x.q)}</td><td class="n">${rs(x.s)}</td><td class="n">${rs(x.p)}</td><td class="n">${rs(x.l)}</td><td class="n">${rs(x.u)}</td><td class="n ${fp>8?'warn':''}">${fp.toFixed(1)}%</td>${plc(x)}${mg(x)}<td class="act"><button class="btn s" data-edit-out="${esc(d0.id)}">Open</button></td></tr>`}).join('')}
+  <tr class="tot"><td colspan="5">Total · ${r.length} dispatches</td><td class="n">${q(T.q)}</td><td class="n">${rs(T.s)}</td><td class="n">${rs(T.p)}</td><td class="n">${rs(T.l)}</td><td class="n">${rs(T.u)}</td><td class="n">${pct(T.l+T.u,T.s)}</td><td class="n">${rs(T.pl)}</td><td class="n">${pct(T.pl,T.s)}</td><td class="act"></td></tr>`}
+ else {const ls=sorted('ploss',rows.filter(d=>dc(d).pl<0),{date:d=>d.date,pl:d=>dc(d).pl,q:d=>num(d.qty)},{k:'pl',d:'a'});
+  tbl=`<thead><tr>${th('ploss','date','Date')}<th>Customer</th><th>Invoice</th><th>SKU</th><th>Product</th>${th('ploss','q','Qty','n')}<th class="n">Sale ₹</th><th class="n">Cost ₹</th><th class="n">Freight + unload</th>${th('ploss','pl','Loss','n',{k:'pl',d:'a'})}<th>Why</th><th class="act"></th></tr></thead><tbody>
+  ${ls.map(d=>{const c=dc(d),why=num(d.rate)<num(d.pp)?'Sold below cost':!num(d.rate)?'No sale rate':'Freight/unloading more than margin';return `<tr><td>${fd(d.date)}</td><td>${esc(d.customer)}</td><td>${esc(d.inv)}</td><td>${esc(d.sku)}</td><td>${esc(nameOf(d.sku))}</td><td class="n">${q(d.qty)}</td><td class="n">${rt(d.rate)}</td><td class="n">${rt(d.pp)}</td><td class="n">${rs(c.l+c.u)}</td><td class="n neg"><b>${rs(c.pl)}</b></td><td><span class="chip out">${why}</span></td><td class="act"><button class="btn s" data-edit-out="${esc(d.id)}">Fix</button></td></tr>`}).join('')||'<tr><td colspan="12" class="empty">No loss-making lines in this period.</td></tr>'}
+  <tr class="tot"><td colspan="9">Total loss · ${ls.length} lines</td><td class="n">${rs(sum(ls,d=>dc(d).pl))}</td><td colspan="2"></td></tr>`}
+ const tabs=[['sku','SKU-wise'],['cust','Customer → SKU'],['trip','Vehicle / invoice-wise'],['loss',`Loss lines${lossN?` (${lossN})`:''}`]];
+ return `<div class="bar"><h2>Profit &amp; loss</h2><span class="mut">Sales − Purchase − Logistics − Unloading</span><span style="flex:1"></span>${periodSel('pmSel',cur)}</div>
+ <div class="kpis k6"><div class="kpi"><span>Sales</span><b>${rs(T.s)}</b><em>${T.inv.size} invoices · ${q(T.q)} qty</em></div>
+ <div class="kpi"><span>Purchase cost</span><b>${rs(T.p)}</b><em>${pct(T.p,T.s)} of sales</em></div>
+ <div class="kpi"><span>Gross margin</span><b class="${gm<0?'neg':''}">${rs(gm)}</b><em>${pct(gm,T.s)} before freight</em></div>
+ <div class="kpi"><span>Logistics</span><b>${rs(T.l)}</b><em>${pct(T.l,T.s)} of sales</em></div>
+ <div class="kpi"><span>Unloading</span><b>${rs(T.u)}</b><em>${pct(T.u,T.s)} of sales</em></div>
+ <div class="kpi hl"><span>Net P&amp;L · ${esc(label)}</span><b>${rs(T.pl)}</b><em>Net margin ${pct(T.pl,T.s)}</em></div></div>
+ <div class="grid3"><div class="panel"><div class="ph"><h3>Where the sales money goes · ${esc(label)}</h3></div><div class="fig" id="wf" style="height:230px"><svg></svg></div></div>
+ <div class="panel"><div class="ph"><h3>Month by month</h3></div><table><thead><tr><th>Month</th><th class="n">Sales</th><th class="n">P&amp;L</th><th class="n">Margin</th></tr></thead><tbody>${bym.map(x=>`<tr class="click ${x.k===cur?'sel':''}" data-pm="${x.k}"><td><b>${ml(x.k)}</b></td><td class="n">${rs(x.s)}</td><td class="n ${x.pl<0?'neg':'pos'}">${rs(x.pl)}</td>${mg(x)}</tr>`).join('')}<tr class="click ${!cur?'sel':''}" data-pm="ALL"><td><b>All months</b></td><td class="n">${rs(sum(bym,x=>x.s))}</td><td class="n pos">${rs(sum(bym,x=>x.pl))}</td><td class="n">${pct(sum(bym,x=>x.pl),sum(bym,x=>x.s))}</td></tr></tbody></table></div></div>
+ <div class="${match?'ok-banner':'bad-banner'}">${match?`✓ SKU-wise total ${rs(sk('pl'))} = ${esc(label)} total ${rs(T.pl)}. Sales, purchase, logistics and unloading all match.`:'Mismatch between the SKU-wise and month totals. Check the entries.'}</div>
+ <div class="filters"><div class="seg">${tabs.map(([k,l])=>`<button type="button" class="${k===tab?'on':''}" data-pt="${k}">${l}</button>`).join('')}</div><span class="sp"></span>${tab==='cust'?`<span class="mut" style="font-size:12.5px">Click a customer to see its SKUs</span><button class="btn s" data-tg="ALL:pcust">${ST.open['ALL:pcust']?'Collapse all':'Expand all'}</button>`:''}<button class="btn s" data-csvt="#pnlT:pnl_${tab}">Export CSV</button></div>
+ <div class="scroll"><table id="pnlT">${tbl}</tbody></table></div>`;
+};
+AF.pnl=()=>{$('#pmSel').onchange=e=>{ST.pm=e.target.value;render()};
+ const box=$('#wf'),svg=box.querySelector('svg'),cur=ST.pm,rows=DB.dispatch.filter(d=>!cur||d.date.slice(0,7)===cur);
+ const S=sum(rows,d=>dc(d).s),P=sum(rows,d=>dc(d).p),Lg=sum(rows,d=>dc(d).l),U=sum(rows,d=>dc(d).u),N=S-P-Lg-U;
+ const steps=[['Sales',0,S,'#1f7a64'],['Purchase',S-P,S,'#e08a80'],['Gross margin',0,S-P,'#7fbfa9'],['Logistics',S-P-Lg,S-P,'#e08a80'],['Unloading',N,S-P-Lg,'#e08a80'],['Net P&L',Math.min(0,N),Math.max(0,N),N<0?'#cf3f35':'#0f5c4c']];
+ const vals=[S,-P,S-P,-Lg,-U,N];
+ const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(W<60)return;const pl=8,pb=40,pt=22,ih=H-pt-pb,mx=Math.max(1,S),mn=Math.min(0,N),y=v=>pt+ih-(v-mn)/(mx-mn)*ih;
+  const bw=(W-pl*2)/steps.length,w=Math.min(70,bw*.6);let g=`<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#dfe6e3"/>`;
+  const nice=v=>{const a=Math.abs(v),s=v<0?'−':'';return s+'₹'+(a>=1e7?(a/1e7).toFixed(2)+'Cr':a>=1e5?(a/1e5).toFixed(2)+'L':a>=1e3?(a/1e3).toFixed(1)+'K':Math.round(a))};
+  steps.forEach(([lab,lo,hi,col],i)=>{const cx=pl+bw*i+bw/2,y1=y(hi),y2=y(lo);g+=`<rect x="${cx-w/2}" y="${y1}" width="${w}" height="${Math.max(1.5,y2-y1)}" rx="4" fill="${col}"/>`;
+   if(i<steps.length-1){const nx=pl+bw*(i+1)+bw/2;const ly=i===0||i===2?y1:y2;g+=`<line x1="${cx+w/2}" x2="${nx-w/2}" y1="${ly}" y2="${ly}" stroke="#b9c7c2" stroke-dasharray="3 3"/>`}
+   g+=`<text x="${cx}" y="${y1-7}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${vals[i]<0?'#a8322a':'#14211d'}">${nice(vals[i])}</text><text x="${cx}" y="${H-22}" text-anchor="middle" font-size="11.5" fill="#66756f">${W<480?lab.split(' ')[0]:lab}</text>${S&&i>0?`<text x="${cx}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="#8a9893">${(Math.abs(vals[i])/S*100).toFixed(1)}%</text>`:''}`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g};
+ draw();if(window.ResizeObserver){const ro=new ResizeObserver(draw);ro.observe(box)}};
+
+/* ---------- register / table events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tg],[data-dup-in],[data-del-in],[data-dup-out],[data-del-out],[data-sort],[data-pt],[data-rv],[data-miss],[data-csvt]');if(!t)return;
+ const ctl=e.target.closest('button,a,input,select');if(ctl&&ctl!==t)return;const d=t.dataset;
+ if(d.tg){if(d.tg.startsWith('ALL:')){ST.open[d.tg]=!ST.open[d.tg];if(!ST.open[d.tg])Object.keys(ST.open).forEach(k=>delete ST.open[k])}else ST.open[d.tg]=!ST.open[d.tg];return render()}
+ if(d.dupIn)return inwardForm(d.dupIn,true);if(d.dupOut)return dispatchForm(d.dupOut,true);
+ if(d.delIn){const b=DB.inward.find(w=>w.id===d.delIn),n=DB.inward.filter(w=>gKeyIn(w)===gKeyIn(b)).length;return ask(`Delete invoice ${b.inv||''} from ${b.vendor} (${n} line${n>1?'s':''})? Stock will be reduced.`,()=>{delInward(d.delIn);close()})}
+ if(d.delOut){const b=DB.dispatch.find(x=>x.id===d.delOut),n=DB.dispatch.filter(x=>gKeyOut(x)===gKeyOut(b)).length;return ask(`Delete dispatch ${b.inv} to ${b.customer} (${n} line${n>1?'s':''})? Stock will be added back.`,()=>{delDispatch(d.delOut);close()})}
+ if(d.sort){const[tk,k]=d.sort.split(':'),s=ST.sort[tk];ST.sort[tk]={k,d:s&&s.k===k&&s.d==='d'?'a':'d'};return render()}
+ if(d.pt){ST.pt=d.pt;return render()}
+ if(d.rv){const[k,v]=d.rv.split(':');ST.rv[k]=v;return render()}
+ if(d.miss){ST.miss=!ST.miss;return render()}
+ if(d.csvt){const[sel,n]=d.csvt.split(':');return tableCsv(sel,'BGSG_'+n)}
+});
+
+/* ---------- orders: plan vs received ---------- */
+R.orders=()=>{
+ const oc=orderCalc(),F=ST.ofilter,ib=itemBySku();
+ const list=DB.orders.filter(o=>F==='All'||oc[o.id].st===F).sort((a,b)=>(a.vendor?1:0)-(b.vendor?1:0)||(b.odate||'').localeCompare(a.odate||''));
+ const vs={};DB.orders.filter(o=>o.vendor).forEach(o=>{const v=vs[o.vendor]=vs[o.vendor]||{n:0,q:0,r:0,b:0,open:0};v.n++;v.q+=num(o.qty);v.r+=oc[o.id].rec;v.b+=oc[o.id].bal;if(oc[o.id].bal>0)v.open++});
+ const cnt=s=>DB.orders.filter(o=>oc[o.id].st===s).length;
+ const chipC={'Yet to plan':'out','Open':'w','Partial':'w','Completed':'in','Short closed':''};
+ return `<div class="bar"><h2>Plan vs received</h2><button class="btn" data-csv="orders">Export CSV</button><button class="btn p" data-new="order">+ New order / requirement</button></div>
+ <div class="kpis"><div class="kpi"><span>Ordered on vendors</span><b>${q(sum(DB.orders.filter(o=>o.vendor),o=>num(o.qty)))}</b></div><div class="kpi"><span>Received against orders</span><b>${q(sum(DB.orders,o=>oc[o.id].rec))}</b></div><div class="kpi hl"><span>Balance to receive</span><b>${q(sum(DB.orders,o=>oc[o.id].bal))}</b></div><div class="kpi"><span>Yet to be planned</span><b class="${cnt('Yet to plan')?'neg':''}">${cnt('Yet to plan')} orders · ${q(sum(DB.orders.filter(o=>!o.vendor),o=>num(o.qty)))}</b></div></div>
+ <div class="panel"><h3>Supplier-wise</h3><div class="scroll"><table><thead><tr><th>Vendor</th><th class="n">Orders</th><th class="n">Open</th><th class="n">Ordered</th><th class="n">Received</th><th class="n">Balance</th><th>Fulfilled</th></tr></thead><tbody>
+ ${Object.entries(vs).sort((a,b)=>b[1].b-a[1].b).map(([v,x])=>`<tr class="click" data-vend="${esc(v)}"><td><b>${esc(v)}</b></td><td class="n">${x.n}</td><td class="n">${x.open}</td><td class="n">${q(x.q)}</td><td class="n">${q(x.r)}</td><td class="n"><b>${q(x.b)}</b></td><td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${x.q?Math.min(x.r/x.q*100,100):0}%"></i></div><span class="mut" style="width:34px;text-align:right">${x.q?(x.r/x.q*100).toFixed(0):0}%</span></div></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="bar">${['All','Yet to plan','Open','Partial','Completed','Short closed'].map(s=>`<button class="btn s ${s===F?'p':''}" data-of="${s}">${s}${s==='All'?'':' ('+cnt(s)+')'}</button>`).join('')}${ST.vend?`<span class="chip">Vendor: ${esc(ST.vend)} <a href="#orders" data-vend="">✕</a></span>`:''}</div>
+ <div class="scroll"><table><thead><tr><th>Order date</th><th>Customer</th><th>Item</th><th>SKU</th><th>Vendor</th><th class="n">Order qty</th><th class="n">Received</th><th class="n">Balance</th><th>Progress</th><th>Expected</th><th>Status</th><th></th></tr></thead><tbody>
+ ${list.filter(o=>!ST.vend||o.vendor===ST.vend).map(o=>{const c=oc[o.id];return`<tr><td>${fd(o.odate)||'<span class="mut">—</span>'}</td><td>${esc(o.customer)}</td><td>${esc(o.item)}<div class="mut">${esc(o.size)}</div></td><td>${o.sku?esc(o.sku):'<span class="chip w">no SKU</span>'}</td><td>${o.vendor?esc(o.vendor):'<span class="chip out">assign vendor</span>'}</td><td class="n">${q(o.qty)}</td><td class="n pos">${q(c.rec)}</td><td class="n"><b>${q(c.bal)}</b></td><td><div class="prog"><i style="width:${num(o.qty)?Math.min(c.rec/num(o.qty)*100,100):0}%"></i></div></td><td>${fd(o.edd)}</td><td><span class="chip ${chipC[c.st]}">${c.st}</span></td><td><button class="btn s" data-edit-ord="${esc(o.id)}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="12" class="mut">No orders here.</td></tr>'}
+ </tbody></table></div><p class="mut">Received qty comes from inward lines linked to the order (pick "Against order" when entering an inward). An order without a vendor shows as <b>Yet to plan</b>.</p>`;
+};
+function orderForm(id){
+ const o=id?DB.orders.find(x=>x.id===id):{id:'',odate:today(),vendor:'',customer:'',item:'',sku:'',size:'',qty:'',edd:'',remark:'',closed:''};
+ const oc=id?orderCalc()[id]:null,rec=DB.inward.filter(w=>w.orderId===id);
+ modal(`<h3>${id?'Edit':'New'} order / requirement</h3>${skuOpts()}${partyList('venl',vendors())}${partyList('bl',DB.items.map(i=>i.customer))}
+ <div class="fg"><label>Order date<input type="date" id="oD" value="${esc(o.odate)}"></label><label>Customer (brand)<input id="oC" list="bl" value="${esc(o.customer)}"></label><label>SKU<input id="oS" list="skul" value="${esc(o.sku)}"></label><label>Item name<input id="oI" value="${esc(o.item)}"></label><label>Box size<input id="oZ" value="${esc(o.size)}"></label><label>Order qty<input type="number" id="oQ" value="${esc(o.qty)}"></label>
+ <label>Vendor (blank = yet to plan)<input id="oV" list="venl" value="${esc(o.vendor)}"></label><label>Expected delivery<input type="date" id="oE" value="${esc(o.edd)}"></label><label>Remarks<input id="oR" value="${esc(o.remark)}"></label><label>Short close<select id="oX"><option value="">No</option><option value="Yes" ${o.closed?'selected':''}>Yes – no more expected</option></select></label></div>
+ ${id?`<h3 style="font-size:16px">Received against this order: ${q(oc.rec)} · balance ${q(oc.bal)}</h3><table><tbody>${rec.map(w=>`<tr><td>${fd(w.date)}</td><td>${esc(w.vendor)}</td><td>${esc(w.inv)}</td><td class="n">${q(w.qty)}</td></tr>`).join('')||'<tr><td class="mut">No inward linked yet.</td></tr>'}</tbody></table>`:''}
+ <div class="foot">${id?'<button class="btn d" id="oDel">Delete order</button>':''}<button class="btn" data-close>Cancel</button><button class="btn p" id="oSave">Save order</button></div>`);
+ $('#oS').oninput=e=>{const it=itemBySku()[e.target.value.trim()];if(it){if(!$('#oI').value)$('#oI').value=it.name;if(!$('#oC').value)$('#oC').value=it.customer}};
+ if(id)$('#oDel').onclick=()=>ask('Delete this order? Linked inwards stay but get unlinked.',()=>{const ws=DB.inward.filter(w=>w.orderId===id);ws.forEach(w=>w.orderId='');if(ws.length)upd('inward',ws);upd('orders',[id],1);close();render()});
+ $('#oSave').onclick=()=>{const r={...o,id:o.id||uid('O'),odate:$('#oD').value,customer:$('#oC').value.trim(),sku:$('#oS').value.trim(),item:$('#oI').value.trim(),size:$('#oZ').value.trim(),qty:num($('#oQ').value),vendor:$('#oV').value.trim(),edd:$('#oE').value,remark:$('#oR').value.trim(),closed:$('#oX').value};
+  if(!r.qty||!(r.item||r.sku))return toast('Item and qty are required');upd('orders',[r]);close();render();toast('Order saved')};
+}
+
+/* ---------- calendar ---------- */
+R.calendar=()=>{
+ const M=ST.calM,[y,m]=M.split('-').map(Number),first=new Date(y,m-1,1),dn=new Date(y,m,0).getDate(),lead=(first.getDay()+6)%7;
+ const pl=DB.plans.filter(p=>p.date.slice(0,7)===M),oc=orderCalc();
+ const auto=DB.orders.filter(o=>o.edd&&o.edd.slice(0,7)===M&&oc[o.id].bal>0);
+ const act={};DB.inward.forEach(w=>{if(w.date.slice(0,7)===M){const a=act[w.date]=act[w.date]||{i:0,o:0};a.i+=num(w.qty)}});DB.dispatch.forEach(d=>{if(d.date.slice(0,7)===M){const a=act[d.date]=act[d.date]||{i:0,o:0};a.o+=num(d.qty)}});
+ let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="hd">${d}</div>`).join('');
+ for(let i=0;i<lead;i++)cells+='<div class="d x"></div>';
+ for(let d=1;d<=dn;d++){const k=M+'-'+p2(d),ps=pl.filter(p=>p.date===k),as=auto.filter(o=>o.edd===k),a=act[k];
+  cells+=`<div class="d ${k===today()?'today':''}" data-day="${k}"><span class="num">${d}</span>${ps.map(p=>`<span class="ev ${p.type==='Inward'?'in':'out'} ${p.status==='Done'?'done':''}" data-plan="${esc(p.id)}">${p.type==='Inward'?'↓':'↑'} ${esc((p.party||'').split(' ')[0])} ${q(p.qty)}</span>`).join('')}${as.map(o=>`<span class="ev auto">↓ ${esc(o.vendor.split(' ')[0])} ${esc(o.item)} ${q(oc[o.id].bal)}</span>`).join('')}${a?`<div class="act">${a.i?'in '+q(a.i):''}${a.i&&a.o?' · ':''}${a.o?'out '+q(a.o):''}</div>`:''}</div>`}
+ const T=(t,f)=>sum(pl.filter(p=>p.type===t&&p.status!=='Cancelled'),f);
+ const aIn=sum(Object.values(act),a=>a.i),aOut=sum(Object.values(act),a=>a.o);
+ return `<div class="bar"><h2>${MN[m-1]} ${y} · dispatch &amp; inward plan</h2><button class="btn" data-cal="-1">‹ Prev</button><button class="btn" data-cal="0">This month</button><button class="btn" data-cal="1">Next ›</button><button class="btn p" data-new="plan">+ Add plan</button></div>
+ <div class="kpis"><div class="kpi"><span>Planned inward qty</span><b class="pos">${q(T('Inward',p=>num(p.qty)))}</b></div><div class="kpi"><span>Actual inward qty</span><b>${q(aIn)}</b></div><div class="kpi"><span>Planned dispatch qty</span><b style="color:var(--out)">${q(T('Dispatch',p=>num(p.qty)))}</b></div><div class="kpi"><span>Actual dispatch qty</span><b>${q(aOut)}</b></div></div>
+ <p class="mut">↓ green = inward plan, ↑ red = dispatch plan, dashed = vendor order due (from Plan vs Received). Grey line = what actually happened that day. Click a day to add or view.</p>
+ <div class="cal">${cells}</div>
+ <div class="panel" style="margin-top:16px"><h3>All plans this month (${pl.length})</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Party</th><th>Item</th><th class="n">Qty</th><th>Vehicle</th><th>Status</th><th>Remarks</th><th></th></tr></thead><tbody>
+ ${pl.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>`<tr><td>${fd(p.date)}</td><td><span class="chip ${p.type==='Inward'?'in':'out'}">${esc(p.type)}</span></td><td>${esc(p.party)}</td><td>${esc(nameOf(p.sku)||p.item)}</td><td class="n">${q(p.qty)}</td><td>${esc(p.vehicle)}</td><td>${esc(p.status)}</td><td>${esc(p.remark)}</td><td><button class="btn s" data-plan="${esc(p.id)}">Edit</button></td></tr>`).join('')||'<tr><td colspan="9" class="mut">No plans yet this month.</td></tr>'}</tbody></table></div></div>`;
+};
+function planForm(id,date){
+ const p=id?DB.plans.find(x=>x.id===id):{id:'',date:date||today(),type:'Dispatch',party:'',sku:'',item:'',qty:'',vehicle:'',status:'Planned',remark:''};
+ const da=date||p.date,ins=DB.inward.filter(w=>w.date===da),outs=DB.dispatch.filter(d=>d.date===da);
+ modal(`<h3>${id?'Edit':'Add'} plan · ${fd(da)}</h3>${skuOpts()}${partyList('pl',[...vendors(),...customers()])}
+ <div class="fg"><label>Date<input type="date" id="pD" value="${esc(p.date)}"></label><label>Type<select id="pT"><option ${p.type==='Dispatch'?'selected':''}>Dispatch</option><option ${p.type==='Inward'?'selected':''}>Inward</option></select></label><label>Customer / vendor<input id="pP" list="pl" value="${esc(p.party)}"></label><label>SKU<input id="pS" list="skul" value="${esc(p.sku)}"></label><label>Item (if no SKU)<input id="pI" value="${esc(p.item)}"></label><label>Qty<input type="number" id="pQ" value="${esc(p.qty)}"></label><label>Vehicle<input id="pV" value="${esc(p.vehicle)}"></label><label>Status<select id="pSt">${['Planned','Done','Cancelled'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></label><label>Remarks<input id="pR" value="${esc(p.remark)}"></label></div>
+ ${!id&&(ins.length||outs.length)?`<h3 style="font-size:15px">Actual on this day</h3><table><tbody>${ins.map(w=>`<tr><td><span class="chip in">Inward</span></td><td>${esc(w.vendor)}</td><td>${esc(nameOf(w.sku))}</td><td class="n">${q(w.qty)}</td></tr>`).join('')}${outs.map(d=>`<tr><td><span class="chip out">Dispatch</span></td><td>${esc(d.customer)}</td><td>${esc(nameOf(d.sku))}</td><td class="n">${q(d.qty)}</td></tr>`).join('')}</tbody></table>`:''}
+ <div class="foot">${id?'<button class="btn d" id="pDel">Delete</button>':''}<button class="btn" data-close>Cancel</button><button class="btn p" id="pSave">Save plan</button></div>`);
+ if(id)$('#pDel').onclick=()=>{upd('plans',[id],1);close();render()};
+ $('#pSave').onclick=()=>{const r={...p,id:p.id||uid('P'),date:$('#pD').value,type:$('#pT').value,party:$('#pP').value.trim(),sku:$('#pS').value.trim(),item:$('#pI').value.trim(),qty:num($('#pQ').value),vehicle:$('#pV').value.trim(),status:$('#pSt').value,remark:$('#pR').value.trim()};
+  if(!r.date||!r.qty)return toast('Date and qty are required');upd('plans',[r]);ST.calM=r.date.slice(0,7);close();render();toast('Plan saved')};
+}
+
+/* ---------- item master ---------- */
+R.items=()=>{const s=ST.search.toLowerCase(),rows=DB.items.filter(i=>!s||(i.sku+' '+i.name+' '+i.customer).toLowerCase().includes(s));
+ return `<div class="bar"><h2>Item master</h2><input id="srch" placeholder="Search" value="${esc(ST.search)}"><button class="btn p" data-new="item">+ New SKU</button></div>
+ <div class="scroll"><table><thead><tr><th>SKU</th><th>Item name</th><th>Customer</th><th>Unit</th><th class="n">Purchase price</th><th class="n">Sale price</th><th class="n">Opening stock</th><th class="n">Min level</th><th></th></tr></thead><tbody>
+ ${rows.map(i=>`<tr><td>${esc(i.sku)}</td><td>${esc(i.name)}</td><td>${esc(i.customer)}</td><td>${esc(i.unit)}</td><td class="n">${rt(i.pp)}</td><td class="n">${rt(i.sp)}</td><td class="n">${q(i.open)}</td><td class="n">${q(i.minLvl)}</td><td><button class="btn s" data-edit-item="${esc(i.id)}">Edit</button></td></tr>`).join('')}</tbody></table></div>
+ <p class="mut">Purchase price fills the rate on inward and the PP on dispatch; sale price fills the dispatch rate and updates to the last billed rate. You can always override per line.</p>`};
+AF.items=()=>{$('#srch').oninput=e=>{ST.search=e.target.value;const p=e.target.selectionStart;render();const x=$('#srch');x.focus();x.setSelectionRange(p,p)}};
+function itemForm(id){const i=id?DB.items.find(x=>x.id===id):{id:'',sku:'',name:'',customer:'',unit:'Nos',pp:'',sp:'',open:0,minLvl:0};
+ const used=id&&(DB.inward.some(w=>w.sku===i.sku)||DB.dispatch.some(d=>d.sku===i.sku));
+ modal(`<h3>${id?'Edit':'New'} SKU</h3>${partyList('bl',DB.items.map(x=>x.customer))}<div class="fg"><label>SKU code<input id="iS" value="${esc(i.sku)}" ${used?'readonly title="SKU has transactions"':''}></label><label>Item name<input id="iN" value="${esc(i.name)}"></label><label>Customer<input id="iC" list="bl" value="${esc(i.customer)}"></label><label>Unit<input id="iU" value="${esc(i.unit)}"></label><label>Purchase price ₹<input type="number" step="0.01" id="iP" value="${esc(i.pp)}"></label><label>Sale price ₹<input type="number" step="0.01" id="iSP" value="${esc(i.sp)}"></label><label>Opening stock (on ${fd(openDate())})<input type="number" id="iO" value="${esc(i.open)}"></label><label>Min level (alert)<input type="number" id="iM" value="${esc(i.minLvl)}"></label></div>
+ <div class="foot">${id&&!used?'<button class="btn d" id="iDel">Delete</button>':''}<button class="btn" data-close>Cancel</button><button class="btn p" id="iSave">Save</button></div>`);
+ if(id&&!used)$('#iDel').onclick=()=>{upd('items',[id],1);close();render()};
+ $('#iSave').onclick=()=>{const r={...i,id:i.id||uid('I'),sku:$('#iS').value.trim(),name:$('#iN').value.trim(),customer:$('#iC').value.trim(),unit:$('#iU').value.trim(),pp:num($('#iP').value),sp:num($('#iSP').value),open:num($('#iO').value),minLvl:num($('#iM').value)};
+  if(!r.sku||!r.name)return toast('SKU and name required');if(DB.items.some(x=>x.sku===r.sku&&x.id!==r.id))return toast('SKU already exists');upd('items',[r]);close();render();toast('SKU saved')}}
+
+/* ---------- sync page ---------- */
+R.sync=()=>`<div class="bar"><h2>Google Sheet sync</h2></div>
+ <div class="grid2"><div class="panel"><h3>Connection</h3>
+ <div class="fg"><label style="grid-column:1/-1">Apps Script Web App URL<input id="gUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.url||'')}"></label></div>
+ <div class="bar"><button class="btn p" id="gSave">Save &amp; test</button><button class="btn" id="gPull">Pull latest from sheet</button><button class="btn" id="gPush">Push all data to sheet</button></div>
+ <p>Status: <b>${CFG.url?(lastErr?'<span class="neg">'+esc(lastErr)+'</span>':'Connected'):'Not connected'}</b> · pending uploads: <b>${Q.length}</b>${CFG.last?' · last sync '+new Date(CFG.last).toLocaleString('en-IN'):''}</p>
+ <p class="mut">How it works: every save goes to the sheet within seconds (tabs IMS_Items, IMS_Inward, IMS_Dispatch, IMS_Orders, IMS_Plans). If the internet drops, entries wait in a queue and upload when it is back. The software reloads from the sheet every minute, so everyone using it sees the same data. Your existing tabs (Master, Inward, Dispatch…) are never touched.</p>
+ <h3 style="margin-top:14px">Settings</h3><div class="fg"><label>Opening stock date<input type="date" id="gOd" value="${esc(openDate())}"></label></div><p class="mut">Stock counts inwards and dispatches on or after this date. Your sheet's opening is as on 01-11-2026, so the four 31-Oct inwards are kept for record but not added again.</p>
+ <div class="bar"><button class="btn" id="bExp">Download backup (JSON)</button><label class="btn">Restore backup<input type="file" id="bImp" accept=".json" hidden></label></div></div>
+ <div class="panel"><h3>One-time setup (5 minutes)</h3><ol>
+ <li>Go to <b>script.google.com → New project</b> (the script already contains your sheet ID).</li><li>Delete anything in Code.gs, paste the script below, and save.</li>
+ <li><b>Deploy → New deployment</b> → type <b>Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → Deploy, then allow access.</li>
+ <li>Copy the Web app URL (ends in <code>/exec</code>), paste it on the left and click <b>Save &amp; test</b>.</li>
+ <li>First connect: the sheet is empty, so the software uploads all existing data (53 SKUs, inwards, dispatches, orders) automatically.</li></ol>
+ <div class="bar"><button class="btn p" id="cpy">Copy script</button></div><pre id="gasTxt"></pre></div></div>`;
+AF.sync=()=>{$('#gasTxt').textContent=$('#gas').textContent.trim();
+ $('#cpy').onclick=()=>navigator.clipboard.writeText($('#gas').textContent.trim()).then(()=>toast('Script copied'),()=>toast('Select the text and copy manually'));
+ $('#gSave').onclick=async()=>{CFG.url=$('#gUrl').value.trim();persist();if(!CFG.url)return render();try{const r=await fetch(CFG.url+'?action=ping');const j=await r.json();if(!j.ok)throw 0;lastErr='';toast('Connected to "'+j.name+'"');await pull()}catch(e){lastErr='Cannot reach script – check URL and access = Anyone';toast(lastErr)}render()};
+ $('#gPull').onclick=()=>pull();$('#gPush').onclick=()=>ask('Replace everything in the IMS_ tabs with the data in this software?',()=>{close();pushAll()});
+ $('#gOd').onchange=e=>{upd('settings',[{id:'openDate',value:e.target.value}]);touchItems(DB.items.map(i=>i.sku));toast('Opening date updated')};
+ $('#bExp').onclick=()=>dl('BGSG_IMS_backup_'+today()+'.json',JSON.stringify(DB),'application/json');
+ $('#bImp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.items)throw 0;DB=d;persist();toast('Backup restored. Use "Push all" to update the sheet.');render()}catch(x){toast('Not a valid backup file')}})}};
+
+/* ---------- csv ---------- */
+function dl(n,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
+function csv(kind){const ib=itemBySku(),sm=stockMap(),oc=orderCalc();let H,rows;const c=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ if(kind==='stock'){H=['SKU','Item','Customer','Current Stock','Opening','Inward','Dispatch','Purchase Price','Stock Value'];rows=DB.items.filter(i=>!ST.hide||sm[i.sku].close!==0).map(i=>{const s=sm[i.sku];return[i.sku,i.name,i.customer,s.close,s.open,s.in,s.out,i.pp,r2(Math.max(s.close,0)*i.pp)]})}
+ else if(kind==='inward'){H=['Date','Vendor','Invoice','SKU','Product','Qty','Rate','Value'];rows=DB.inward.filter(w=>!ST.month||w.date.slice(0,7)===ST.month).map(w=>[fd(w.date),w.vendor,w.inv,w.sku,nameOf(w.sku),w.qty,w.rate,r2(w.qty*w.rate)])}
+ else if(kind==='dispatch'){H=['Date','Customer','Invoice','Trip','Vehicle','SKU','Product','Qty','Rate','Sales','PP','Purchase','Logistics','Unloading','P&L'];rows=DB.dispatch.filter(d=>!ST.month||d.date.slice(0,7)===ST.month).map(d=>{const x=dc(d);return[fd(d.date),d.customer,d.inv,d.trip,d.vehicle,d.sku,nameOf(d.sku),d.qty,d.rate,r2(x.s),d.pp,r2(x.p),x.l,x.u,r2(x.pl)]})}
+ else if(kind==='orders'){H=['Order Date','Customer','Item','SKU','Vendor','Order Qty','Received','Balance','Status','Expected'];rows=DB.orders.map(o=>[fd(o.odate),o.customer,o.item,o.sku,o.vendor,o.qty,oc[o.id].rec,oc[o.id].bal,oc[o.id].st,fd(o.edd)])}
+ else{const m=ST.pm||months()[0];H=['Month','SKU','Product','Qty','Sales','Purchase','Logistics','Unloading','P&L'];const a={};DB.dispatch.filter(d=>d.date.slice(0,7)===m).forEach(d=>{const x=dc(d),k=a[d.sku]=a[d.sku]||[ml(m),d.sku,nameOf(d.sku),0,0,0,0,0,0];k[3]+=d.qty;k[4]+=x.s;k[5]+=x.p;k[6]+=x.l;k[7]+=x.u;k[8]+=x.pl});rows=Object.values(a).map(r=>r.map(v=>typeof v==='number'?r2(v):v))}
+ dl('BGSG_'+kind+'_'+today()+'.csv',[H,...rows].map(r=>r.map(c).join(',')).join('\n'),'text/csv')}
+
+/* ---------- modal & events ---------- */
+function modal(h){$('#dlg').innerHTML=h;$('#mask').classList.add('on');const f=$('#dlg input:not([readonly])');if(f)f.focus()}
+function close(){$('#mask').classList.remove('on');$('#dlg').innerHTML=''}
+function ask(msg,yes){const prev=$('#dlg').innerHTML,was=$('#mask').classList.contains('on');modal(`<h3>Please confirm</h3><p>${esc(msg)}</p><div class="foot"><button class="btn" id="aNo">Cancel</button><button class="btn p" id="aYes">Yes, continue</button></div>`);
+ $('#aYes').onclick=yes;$('#aNo').onclick=()=>{if(was&&prev){close();render()}else close()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-close],[data-new],[data-led],[data-edit-in],[data-edit-out],[data-edit-ord],[data-edit-item],[data-csv],[data-pm],[data-of],[data-vend],[data-cal],[data-plan],[data-day]');if(!t)return;const d=t.dataset;
+ if('close' in d)return close();
+ if(d.new){e.preventDefault();({inward:inwardForm,dispatch:dispatchForm,order:orderForm,plan:()=>planForm(),item:itemForm})[d.new]();return}
+ if(d.led)return ledger(d.led);if(d.editIn)return inwardForm(d.editIn);if(d.editOut)return dispatchForm(d.editOut);if(d.editOrd)return orderForm(d.editOrd);if(d.editItem)return itemForm(d.editItem);
+ if(d.csv)return csv(d.csv);if(d.pm){ST.pm=d.pm==='ALL'?'':d.pm;return render()}if(d.of){ST.ofilter=d.of;return render()}if('vend' in d){e.preventDefault();ST.vend=d.vend;ST.ofilter='All';return render()}
+ if(d.cal){const[y,m]=ST.calM.split('-').map(Number),n=new Date(y,m-1+(+d.cal),1);ST.calM=d.cal==='0'?today().slice(0,7):n.getFullYear()+'-'+p2(n.getMonth()+1);return render()}
+ if(d.plan){e.stopPropagation();return planForm(d.plan)}if(d.day)return planForm(null,d.day)});
+$('#mask').addEventListener('mousedown',e=>{if(e.target.id==='mask')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('mouseover',e=>{const c=e.target.closest('td');if(c&&!c.title&&c.scrollWidth>c.clientWidth)c.title=c.textContent.trim()});
+$('#syncBtn').onclick=()=>{location.hash='sync'};
+window.addEventListener('hashchange',()=>{ST.search='';render()});
+window.addEventListener('online',flush);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CFG.url&&!$('#mask').classList.contains('on'))pull(true)});
+setInterval(()=>{if(CFG.url&&!document.hidden&&!$('#mask').classList.contains('on')&&!Q.length)pull(true)},60000);
+
+load();ST.hide=!!CFG.hide0;ST.month=months()[0]||'';ST.pm='';render();if(CFG.url)pull(true);else status();
+}
+</script>
+</body>
+</html>
