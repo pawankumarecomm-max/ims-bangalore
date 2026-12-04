@@ -107,7 +107,7 @@ td:first-child{white-space:nowrap}
  <button class="sync" id="syncBtn" type="button"><span class="dot" id="sdot"></span><span><span id="stxt">Not connected</span><small>Google Sheet sync</small></span></button>
 </aside>
 <div>
- <div class="topbar"><div class="crumb">BGSG Bangalore &nbsp;/&nbsp; <b id="crumb">Dashboard</b></div><div class="sp"></div><span class="today" id="today"></span><button class="btn" data-new="inward">+ Inward</button><button class="btn p" data-new="dispatch">+ Dispatch</button></div>
+ <div class="topbar"><div class="crumb">BGSG Bangalore &nbsp;/&nbsp; <b id="crumb">Dashboard</b></div><div class="sp"></div><button type="button" class="spill" id="spill" title="Sync with Google Sheet now"><span class="dot" id="sdot2"></span><span id="stxt2">Connecting…</span><span class="spn">↻</span></button><span class="today" id="today"></span><button class="btn" data-new="inward">+ Inward</button><button class="btn p" data-new="dispatch">+ Dispatch</button></div>
  <main id="view"><p class="mut">Loading…</p></main>
 </div>
 </div>
@@ -161,6 +161,10 @@ tr.sel td{background:var(--pril)!important;font-weight:600}
 .kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1350px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.kbd{display:none}.filters #srch{min-width:0;width:100%}}
+.spill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:0 12px;height:34px;font-size:12.5px;font-weight:550;color:var(--ink);cursor:pointer;white-space:nowrap}
+.spill:hover{background:var(--bg2)}.spill .spn{color:var(--mut);font-size:14px}.spill.busy .spn{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.spill{order:-1}}
 pre{background:#0f1f1a;color:#cfe3dc;padding:14px;border-radius:10px;max-height:340px;overflow:auto;font-size:12px}
 ol{padding-left:20px}ol li{margin:4px 0}
 @media(max-width:600px){.cal div.d{min-height:70px;padding:4px}.ev{font-size:10px}table{font-size:12.5px}}
@@ -358,19 +362,27 @@ function queue(t,recs,op='upsert'){
 function touchItems(skus){const s=new Set(skus);queue('items',DB.items.filter(i=>s.has(i.sku)))}
 function touchOrders(ids){const s=new Set(ids.filter(Boolean));queue('orders',DB.orders.filter(o=>s.has(o.id)))}
 let busy=false,lastErr='';
-function status(){const d=$('#sdot'),t=$('#stxt');d.className='dot';
- if(!CFG.url){t.textContent='Sheet not connected';return}
- if(lastErr){d.classList.add('err');t.textContent='Sync error · '+Q.length+' pending';return}
- if(Q.length){d.classList.add('pend');t.textContent=Q.length+' pending…';return}
- d.classList.add('ok');const tm=x=>new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});t.textContent=CFG.pulled?'Synced · '+tm(CFG.pulled):'Connecting…'}
-const APP_VER='4 Dec 2026 · v5';
+function ago(t){if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'}
+function status(){const last=Math.max(CFG.pulled||0,CFG.pushed||0),tm=last?new Date(last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';
+ let cls='',txt,sub;
+ if(!CFG.url){txt='Sheet not connected';sub='Google Sheet sync'}
+ else if(lastErr){cls='err';txt='Not syncing';sub=Q.length?Q.length+' entries waiting':'Tap to retry'}
+ else if(busy){cls='pend';txt='Syncing…';sub=last?'Last sync '+tm:''}
+ else if(Q.length){cls='pend';txt=Q.length+' waiting to upload';sub=last?'Last sync '+tm:''}
+ else if(last){cls='ok';txt='Synced';sub='Last sync '+tm+' · '+ago(last)}
+ else{txt='Connecting…';sub='Google Sheet sync'}
+ const d=$('#sdot'),d2=$('#sdot2');[d,d2].forEach(x=>{if(x)x.className='dot '+cls});
+ $('#stxt').textContent=txt;const sm=$('#syncBtn small');if(sm)sm.textContent=sub;
+ const t2=$('#stxt2');if(t2)t2.textContent=lastErr?'Not syncing · retry':busy?'Syncing…':Q.length?Q.length+' waiting':last?'Synced '+tm+' · '+ago(last):'Connecting…';
+ const sp=$('#spill');if(sp){sp.classList.toggle('busy',!!busy);sp.title=lastErr?('Not syncing: '+lastErr):'Last sync '+(tm||'–')+'. Click to sync now.'}}
+const APP_VER='4 Dec 2026 · v6';
 function urlList(){const u=(CFG.url||'').trim(),m=u.match(/\/s\/([^/]+)\/exec/);const gen=m?'https://script.google.com/macros/s/'+m[1]+'/exec':u;return [...new Set([CFG.okUrl,gen,u].filter(x=>x&&x.indexOf(m?m[1]:u)>=0))]}
 async function gfetch(qs,opts){let err;for(const u of urlList()){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);const r=await fetch(u+qs,{...opts,cache:'no-store',redirect:'follow',signal:ctl.signal});clearTimeout(tm);const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(x){throw new Error(/<html|<!DOCTYPE/i.test(txt)?'Google asked for a login. Set the web app "Who has access" to Anyone':'Unexpected reply from script')}
   if(!j.ok)throw new Error(j.error||'Script error');if(CFG.okUrl!==u){CFG.okUrl=u;persist()}return j}catch(e){err=e.name==='AbortError'?new Error('Timed out reaching Google'):/fetch/i.test(String(e))?new Error('Cannot reach the sheet script – check internet, and that web app access is "Anyone"'):e}}throw err}
 async function post(ops){return gfetch('',{method:'POST',body:JSON.stringify({ops:ops.map(({t,...o})=>o)})})}
 async function flush(){
  status();if(!CFG.url||busy||!Q.length)return;busy=true;
- try{while(Q.length){const b=Q.slice(0,15);await post(b);Q.splice(0,b.length);CFG.last=Date.now();lastErr='';persist();status()}}
+ try{while(Q.length){const b=Q.slice(0,15);await post(b);Q.splice(0,b.length);CFG.last=CFG.pushed=Date.now();lastErr='';persist();status()}}
  catch(e){lastErr=String(e.message||e);setTimeout(flush,20000)}finally{busy=false;status()}
 }
 async function pull(silent){
@@ -831,19 +843,20 @@ function itemForm(id){const i=id?DB.items.find(x=>x.id===id):{id:'',sku:'',name:
 /* ---------- sync page ---------- */
 R.sync=()=>`<div class="bar"><h2>Google Sheet sync</h2></div>
  <div class="grid2"><div class="panel"><h3>Connection</h3>
- <div class="fg"><label style="grid-column:1/-1">Apps Script Web App URL<input id="gUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.url||'')}"></label></div>
- <div class="bar"><button class="btn p" id="gSave">Save &amp; test</button><button class="btn" id="gTest">Run sync test</button><button class="btn" id="gPull">Pull latest from sheet</button><button class="btn" id="gPush">Push all data to sheet</button></div>
- <p>Status: <b>${CFG.url?(lastErr?'<span class="neg">'+esc(lastErr)+'</span>':'Connected'):'Not connected'}</b> · pending uploads: <b>${Q.length}</b>${CFG.last?' · last sync '+new Date(CFG.last).toLocaleString('en-IN'):''}</p>
- <p class="mut">How it works: every save goes to the sheet within seconds (tabs IMS_Items, IMS_Inward, IMS_Dispatch, IMS_Orders, IMS_Plans). If the internet drops, entries wait in a queue and upload when it is back. The software reloads from the sheet every minute, so everyone using it sees the same data. Your existing tabs (Master, Inward, Dispatch…) are never touched.</p>
+ <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi ${lastErr?'':'hl'}"><span>Status</span><b style="font-size:19px" class="${lastErr?'neg':''}">${lastErr?'Not syncing':Q.length?'Uploading':'Synced'}</b><em>${lastErr?esc(lastErr):'Connected to Google Sheet'}</em></div><div class="kpi"><span>Last sync</span><b style="font-size:19px">${Math.max(CFG.pulled||0,CFG.pushed||0)?new Date(Math.max(CFG.pulled||0,CFG.pushed||0)).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–'}</b><em>Loaded ${CFG.pulled?ago(CFG.pulled):'–'} · uploaded ${CFG.pushed?ago(CFG.pushed):'–'}</em></div><div class="kpi"><span>Waiting to upload</span><b style="font-size:19px">${Q.length}</b><em>uploads automatically</em></div></div>
+ <details style="margin-bottom:10px"><summary class="mut" style="cursor:pointer">Advanced: change script link</summary><div class="fg" style="margin-top:8px"><label style="grid-column:1/-1">Apps Script Web App URL<input id="gUrl" value="${esc(CFG.url||'')}"></label></div><button class="btn s" id="gSave">Save link &amp; test</button></details>
+ <div class="bar"><button class="btn p" id="gTest">Run sync test</button><button class="btn" id="gPull">Pull latest from sheet</button><button class="btn" id="gPush">Push all data to sheet</button></div>
+ 
+ <p class="mut">How it works: every save goes to the sheet within seconds (tabs IMS_Items, IMS_Inward, IMS_Dispatch, IMS_Orders, IMS_Plans). If the internet drops, entries wait in a queue and upload when it is back. The software reloads from the sheet every 30 seconds, so everyone using it sees the same data. Your existing tabs (Master, Inward, Dispatch…) are never touched.</p>
  <div id="testOut"></div><p class="mut" style="font-size:12.5px">Software version ${APP_VER}. If another device shows an older version, refresh it (Ctrl+Shift+R).</p>
  <h3 style="margin-top:14px">Settings</h3><div class="fg"><label>Opening stock date<input type="date" id="gOd" value="${esc(openDate())}"></label></div><p class="mut">Stock counts inwards and dispatches on or after this date. Your sheet's opening is as on 01-11-2026, so the four 31-Oct inwards are kept for record but not added again.</p>
  <div class="bar"><button class="btn" id="bExp">Download backup (JSON)</button><label class="btn">Restore backup<input type="file" id="bImp" accept=".json" hidden></label></div></div>
- <div class="panel"><h3>One-time setup (5 minutes)</h3><ol>
+ <div class="panel"><details><summary style="cursor:pointer"><b>Setup script</b> <span class="mut">· already set up for this sheet, only needed for a new sheet</span></summary><ol>
  <li>Go to <b>script.google.com → New project</b> (the script already contains your sheet ID).</li><li>Delete anything in Code.gs, paste the script below, and save.</li>
  <li><b>Deploy → New deployment</b> → type <b>Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → Deploy, then allow access.</li>
  <li>Copy the Web app URL (ends in <code>/exec</code>), paste it on the left and click <b>Save &amp; test</b>.</li>
  <li>First connect: the sheet is empty, so the software uploads all existing data (53 SKUs, inwards, dispatches, orders) automatically.</li></ol>
- <div class="bar"><button class="btn p" id="cpy">Copy script</button></div><pre id="gasTxt"></pre></div></div>`;
+ <div class="bar"><button class="btn p" id="cpy">Copy script</button></div><pre id="gasTxt"></pre></details></div></div>`;
 AF.sync=()=>{$('#gasTxt').textContent=$('#gas').textContent.trim();
  $('#cpy').onclick=()=>navigator.clipboard.writeText($('#gas').textContent.trim()).then(()=>toast('Script copied'),()=>toast('Select the text and copy manually'));
  $('#gSave').onclick=async()=>{CFG.url=$('#gUrl').value.trim();persist();if(!CFG.url)return render();CFG.okUrl='';try{const j=await gfetch('?action=ping');lastErr='';toast('Connected to "'+j.name+'"');await pull()}catch(e){lastErr=String(e.message||e);toast(lastErr)}render()};
@@ -885,13 +898,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-close],[da
 $('#mask').addEventListener('mousedown',e=>{if(e.target.id==='mask')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('mouseover',e=>{const c=e.target.closest('td');if(c&&!c.title&&c.scrollWidth>c.clientWidth)c.title=c.textContent.trim()});
+$('#spill').onclick=()=>{lastErr='';flush();pull()};setInterval(status,30000);
 $('#syncBtn').onclick=()=>{location.hash='sync'};
 window.addEventListener('hashchange',()=>{ST.search='';render()});
 window.addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CFG.url&&!$('#mask').classList.contains('on'))pull(true)});
 setInterval(()=>{if(CFG.url&&!document.hidden&&!$('#mask').classList.contains('on')&&!Q.length)pull(true)},30000);
 
-load();$('#ver').textContent='v5';ST.hide=!!CFG.hide0;ST.month=months()[0]||'';ST.pm='';render();if(CFG.url)pull(true);else status();
+load();$('#ver').textContent='v6';ST.hide=!!CFG.hide0;ST.month=months()[0]||'';ST.pm='';render();if(CFG.url)pull(true);else status();
 }
 </script>
 </body>
