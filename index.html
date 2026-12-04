@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BGSG Bangalore IMS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,7 +102,7 @@ td:first-child{white-space:nowrap}
 </style>
 <div class="app">
 <aside>
- <div class="brand"><div class="logo">BG</div><div><b>Bangalore IMS</b><small>BGSG Solutions</small></div></div>
+ <div class="brand"><div class="logo">BG</div><div><b>Bangalore IMS</b><small>BGSG Solutions · <span id="ver"></span></small></div></div>
  <nav id="nav"></nav>
  <button class="sync" id="syncBtn" type="button"><span class="dot" id="sdot"></span><span><span id="stxt">Not connected</span><small>Google Sheet sync</small></span></button>
 </aside>
@@ -361,8 +362,12 @@ function status(){const d=$('#sdot'),t=$('#stxt');d.className='dot';
  if(!CFG.url){t.textContent='Sheet not connected';return}
  if(lastErr){d.classList.add('err');t.textContent='Sync error · '+Q.length+' pending';return}
  if(Q.length){d.classList.add('pend');t.textContent=Q.length+' pending…';return}
- d.classList.add('ok');t.textContent='Synced '+(CFG.last?new Date(CFG.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')}
-async function post(ops){const r=await fetch(CFG.url,{method:'POST',body:JSON.stringify({ops:ops.map(({t,...o})=>o)})});const j=await r.json();if(!j.ok)throw new Error(j.error||'Script error');return j}
+ d.classList.add('ok');const tm=x=>new Date(x).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});t.textContent=CFG.pulled?'Synced · '+tm(CFG.pulled):'Connecting…'}
+const APP_VER='4 Dec 2026 · v5';
+function urlList(){const u=(CFG.url||'').trim(),m=u.match(/\/s\/([^/]+)\/exec/);const gen=m?'https://script.google.com/macros/s/'+m[1]+'/exec':u;return [...new Set([CFG.okUrl,gen,u].filter(x=>x&&x.indexOf(m?m[1]:u)>=0))]}
+async function gfetch(qs,opts){let err;for(const u of urlList()){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);const r=await fetch(u+qs,{...opts,cache:'no-store',redirect:'follow',signal:ctl.signal});clearTimeout(tm);const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(x){throw new Error(/<html|<!DOCTYPE/i.test(txt)?'Google asked for a login. Set the web app "Who has access" to Anyone':'Unexpected reply from script')}
+  if(!j.ok)throw new Error(j.error||'Script error');if(CFG.okUrl!==u){CFG.okUrl=u;persist()}return j}catch(e){err=e.name==='AbortError'?new Error('Timed out reaching Google'):/fetch/i.test(String(e))?new Error('Cannot reach the sheet script – check internet, and that web app access is "Anyone"'):e}}throw err}
+async function post(ops){return gfetch('',{method:'POST',body:JSON.stringify({ops:ops.map(({t,...o})=>o)})})}
 async function flush(){
  status();if(!CFG.url||busy||!Q.length)return;busy=true;
  try{while(Q.length){const b=Q.slice(0,15);await post(b);Q.splice(0,b.length);CFG.last=Date.now();lastErr='';persist();status()}}
@@ -371,15 +376,15 @@ async function flush(){
 async function pull(silent){
  if(!CFG.url){if(!silent)toast('Add your Apps Script URL in Sync first');return}
  if(busy)return;busy=true;status();
- try{const r=await fetch(CFG.url+'?action=all&t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error);
+ try{const j=await gfetch('?action=all&t='+Date.now());
   const empty=TBL.every(t=>!(j.data[SCH[t].tab]||[]).length);
   if(empty){busy=false;if(DB.items.length){await pushAll(true);}return}
   TBL.forEach(t=>{const rows=j.data[SCH[t].tab]||[];DB[t]=rows.map(o=>fromRow(t,o)).filter(r=>r.id)});
   // re-apply local edits still waiting to upload
   Q.forEach(op=>{const t=op.t;if(!t)return;if(op.op==='delete')DB[t]=DB[t].filter(r=>!op.ids.includes(r.id));
    else if(op.op==='upsert')op.rows.forEach(row=>{const rec=fromRow(t,row),i=DB[t].findIndex(x=>x.id===rec.id);i>=0?DB[t][i]=rec:DB[t].push(rec)})});
-  CFG.last=Date.now();lastErr='';persist();if(!silent)toast('Latest data loaded from Google Sheet');render();
- }catch(e){lastErr=/fetch/i.test(String(e))?'Cannot reach sheet – set the web app access to "Anyone"':String(e.message||e);if(!silent)toast('Pull failed: '+lastErr)}finally{busy=false;status();flush()}
+  CFG.last=CFG.pulled=Date.now();lastErr='';persist();if(!silent)toast('Latest data loaded from Google Sheet');if(!$('#mask').classList.contains('on'))render();
+ }catch(e){lastErr=String(e.message||e);if(!silent)toast('Could not load from sheet: '+lastErr);render()}finally{busy=false;status();flush()}
 }
 async function pushAll(auto){
  if(!CFG.url)return toast('Add your Apps Script URL first');
@@ -402,7 +407,7 @@ sync:'<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d
 const GRP=[['Overview',['dash']],['Operations',['stock','inward','dispatch','items']],['Planning',['orders','calendar']],['Finance',['pnl']],['Settings',['sync']]];
 function nav(){const L=Object.fromEntries(VIEWS);$('#nav').innerHTML=GRP.map(([g,ks])=>`<div class="grp">${g}</div>`+ks.map(k=>`<a href="#${k}" class="${k===view?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${esc(L[k])}</a>`).join('')).join('');
  $('#crumb').textContent=L[view];const d=new Date();$('#today').textContent=d.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}
-function render(){view=(location.hash.slice(1)||'dash');if(!VIEWS.some(v=>v[0]===view))view='dash';nav();const f=R[view];$('#view').innerHTML=f();status();(AF[view]||(()=>{}))()}
+function render(){view=(location.hash.slice(1)||'dash');if(!VIEWS.some(v=>v[0]===view))view='dash';nav();const f=R[view];$('#view').innerHTML=(CFG.url&&lastErr?`<div class="bad-banner" style="justify-content:space-between"><span>Not syncing with Google Sheet: ${esc(lastErr)}. Entries are saved on this device and will upload when it works.</span><span><button class="btn s" id="retryS">Retry now</button> <a class="btn s" href="#sync">Details</a></span></div>`:'')+f();if($('#retryS'))$('#retryS').onclick=()=>pull();status();(AF[view]||(()=>{}))()}
 const R={},AF={};
 const months=()=>{const s=new Set();DB.dispatch.forEach(d=>d.date&&s.add(d.date.slice(0,7)));DB.inward.forEach(d=>d.date&&s.add(d.date.slice(0,7)));return[...s].sort().reverse()};
 const skuOpts=()=>`<datalist id="skul">${DB.items.map(i=>`<option value="${esc(i.sku)}">${esc(i.name)} · ${esc(i.customer)}</option>`).join('')}</datalist>`;
@@ -827,9 +832,10 @@ function itemForm(id){const i=id?DB.items.find(x=>x.id===id):{id:'',sku:'',name:
 R.sync=()=>`<div class="bar"><h2>Google Sheet sync</h2></div>
  <div class="grid2"><div class="panel"><h3>Connection</h3>
  <div class="fg"><label style="grid-column:1/-1">Apps Script Web App URL<input id="gUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.url||'')}"></label></div>
- <div class="bar"><button class="btn p" id="gSave">Save &amp; test</button><button class="btn" id="gPull">Pull latest from sheet</button><button class="btn" id="gPush">Push all data to sheet</button></div>
+ <div class="bar"><button class="btn p" id="gSave">Save &amp; test</button><button class="btn" id="gTest">Run sync test</button><button class="btn" id="gPull">Pull latest from sheet</button><button class="btn" id="gPush">Push all data to sheet</button></div>
  <p>Status: <b>${CFG.url?(lastErr?'<span class="neg">'+esc(lastErr)+'</span>':'Connected'):'Not connected'}</b> · pending uploads: <b>${Q.length}</b>${CFG.last?' · last sync '+new Date(CFG.last).toLocaleString('en-IN'):''}</p>
  <p class="mut">How it works: every save goes to the sheet within seconds (tabs IMS_Items, IMS_Inward, IMS_Dispatch, IMS_Orders, IMS_Plans). If the internet drops, entries wait in a queue and upload when it is back. The software reloads from the sheet every minute, so everyone using it sees the same data. Your existing tabs (Master, Inward, Dispatch…) are never touched.</p>
+ <div id="testOut"></div><p class="mut" style="font-size:12.5px">Software version ${APP_VER}. If another device shows an older version, refresh it (Ctrl+Shift+R).</p>
  <h3 style="margin-top:14px">Settings</h3><div class="fg"><label>Opening stock date<input type="date" id="gOd" value="${esc(openDate())}"></label></div><p class="mut">Stock counts inwards and dispatches on or after this date. Your sheet's opening is as on 01-11-2026, so the four 31-Oct inwards are kept for record but not added again.</p>
  <div class="bar"><button class="btn" id="bExp">Download backup (JSON)</button><label class="btn">Restore backup<input type="file" id="bImp" accept=".json" hidden></label></div></div>
  <div class="panel"><h3>One-time setup (5 minutes)</h3><ol>
@@ -840,11 +846,19 @@ R.sync=()=>`<div class="bar"><h2>Google Sheet sync</h2></div>
  <div class="bar"><button class="btn p" id="cpy">Copy script</button></div><pre id="gasTxt"></pre></div></div>`;
 AF.sync=()=>{$('#gasTxt').textContent=$('#gas').textContent.trim();
  $('#cpy').onclick=()=>navigator.clipboard.writeText($('#gas').textContent.trim()).then(()=>toast('Script copied'),()=>toast('Select the text and copy manually'));
- $('#gSave').onclick=async()=>{CFG.url=$('#gUrl').value.trim();persist();if(!CFG.url)return render();try{const r=await fetch(CFG.url+'?action=ping');const j=await r.json();if(!j.ok)throw 0;lastErr='';toast('Connected to "'+j.name+'"');await pull()}catch(e){lastErr='Cannot reach script – check URL and access = Anyone';toast(lastErr)}render()};
+ $('#gSave').onclick=async()=>{CFG.url=$('#gUrl').value.trim();persist();if(!CFG.url)return render();CFG.okUrl='';try{const j=await gfetch('?action=ping');lastErr='';toast('Connected to "'+j.name+'"');await pull()}catch(e){lastErr=String(e.message||e);toast(lastErr)}render()};
+ $('#gTest').onclick=syncTest;
  $('#gPull').onclick=()=>pull();$('#gPush').onclick=()=>ask('Replace everything in the IMS_ tabs with the data in this software?',()=>{close();pushAll()});
  $('#gOd').onchange=e=>{upd('settings',[{id:'openDate',value:e.target.value}]);touchItems(DB.items.map(i=>i.sku));toast('Opening date updated')};
  $('#bExp').onclick=()=>dl('BGSG_IMS_backup_'+today()+'.json',JSON.stringify(DB),'application/json');
  $('#bImp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.items)throw 0;DB=d;persist();toast('Backup restored. Use "Push all" to update the sheet.');render()}catch(x){toast('Not a valid backup file')}})}};
+
+async function syncTest(){const o=$('#testOut');o.innerHTML='<p class="mut">Testing…</p>';const res=[];
+ for(const u of urlList()){const t0=Date.now();try{const r=await fetch(u+'?action=ping&t='+t0,{cache:'no-store'});const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(x){}
+  res.push(j&&j.ok?`<div class="ok-banner">✓ Reached sheet "${esc(j.name)}" in ${Date.now()-t0} ms<br><span style="font-weight:400;font-size:12px">${esc(u)}</span></div>`:`<div class="bad-banner">✕ Google replied with a login page, not data. Set Deploy → Manage deployments → Who has access = Anyone.<br><span style="font-weight:400;font-size:12px">${esc(u)}</span></div>`)}
+  catch(e){res.push(`<div class="bad-banner">✕ No connection (${esc(String(e.message||e))}). Usually the web app access is not "Anyone", or the internet/firewall blocks script.google.com.<br><span style="font-weight:400;font-size:12px">${esc(u)}</span></div>`)}}
+ let cmp='';try{const j=await gfetch('?action=all&t='+Date.now());cmp=`<table style="margin-top:8px"><thead><tr><th>Table</th><th class="n">In Google Sheet</th><th class="n">On this device</th><th class="n">Waiting to upload</th></tr></thead><tbody>${TBL.map(t=>{const a=(j.data[SCH[t].tab]||[]).length,b=DB[t].length,qn=Q.filter(x=>x.t===t).length;return `<tr><td>${SCH[t].tab}</td><td class="n">${a}</td><td class="n ${a!==b?'neg':''}">${b}</td><td class="n">${qn}</td></tr>`}).join('')}</tbody></table>`}catch(e){}
+ o.innerHTML=res.join('')+cmp}
 
 /* ---------- csv ---------- */
 function dl(n,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
@@ -875,9 +889,9 @@ $('#syncBtn').onclick=()=>{location.hash='sync'};
 window.addEventListener('hashchange',()=>{ST.search='';render()});
 window.addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CFG.url&&!$('#mask').classList.contains('on'))pull(true)});
-setInterval(()=>{if(CFG.url&&!document.hidden&&!$('#mask').classList.contains('on')&&!Q.length)pull(true)},60000);
+setInterval(()=>{if(CFG.url&&!document.hidden&&!$('#mask').classList.contains('on')&&!Q.length)pull(true)},30000);
 
-load();ST.hide=!!CFG.hide0;ST.month=months()[0]||'';ST.pm='';render();if(CFG.url)pull(true);else status();
+load();$('#ver').textContent='v5';ST.hide=!!CFG.hide0;ST.month=months()[0]||'';ST.pm='';render();if(CFG.url)pull(true);else status();
 }
 </script>
 </body>
